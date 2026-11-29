@@ -1,1 +1,2782 @@
-PLACEHOLDER_FULL_VERSION
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jackie's Tai-Chi Flow — Interactive Stick Figure Mini-Game</title>
+  <style>
+    :root {
+      --paper-bg: #faf4e8;
+      --paper-deep: #efe4ce;
+      --ink: #1e1b18;
+      --ink-soft: #575049;
+      --jade: #16794b;
+      --jade-light: #dcfce7;
+      --gold: #c8860a;
+      --gold-bright: #f59e0b;
+      --vermilion: #c23b22;
+      --card-bg: rgba(255, 252, 245, 0.94);
+      --border-soft: rgba(30, 27, 24, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 35%, var(--paper-bg) 0%, var(--paper-deep) 100%);
+      color: var(--ink);
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top HUD */
+    #hud {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      gap: 8px;
+      background: linear-gradient(180deg, rgba(250, 244, 232, 0.95) 0%, rgba(250, 244, 232, 0.7) 100%);
+      border-bottom: 1px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-pill {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 6px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 66px;
+      box-shadow: 0 2px 8px rgba(30, 27, 24, 0.05);
+    }
+
+    .hud-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-soft);
+    }
+
+    .hud-value {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #timer-pill .hud-value {
+      color: var(--jade);
+    }
+
+    #timer-pill.urgent .hud-value {
+      color: var(--vermilion);
+      animation: pulseUrgent 0.6s infinite alternate;
+    }
+
+    #combo-pill .hud-value {
+      color: var(--gold);
+    }
+
+    #forms-pill .hud-value {
+      color: #0f766e;
+    }
+
+    @keyframes pulseUrgent {
+      from { transform: scale(1); }
+      to { transform: scale(1.12); }
+    }
+
+    .icon-btn {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+      height: 42px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13px;
+      transition: transform 0.12s ease, background 0.15s ease;
+      box-shadow: 0 2px 6px rgba(30, 27, 24, 0.05);
+    }
+
+    .icon-btn:hover {
+      background: #fff;
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Main Stage */
+    #stage-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Live Move Banner (Bottom bar for seniors to read move name + wellness cue) */
+    #move-banner {
+      position: relative;
+      z-index: 10;
+      background: var(--card-bg);
+      border-top: 1.5px solid var(--border-soft);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      min-height: 68px;
+    }
+
+    .move-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    #move-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #move-tip {
+      font-size: 13px;
+      color: var(--ink-soft);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #cue-badge {
+      flex-shrink: 0;
+      background: var(--jade-light);
+      color: var(--jade);
+      border: 1.5px solid rgba(22, 121, 75, 0.28);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      transition: all 0.2s ease;
+    }
+
+    #cue-badge.fever {
+      background: #fef3c7;
+      color: #b45309;
+      border-color: rgba(217, 119, 6, 0.45);
+    }
+
+    #cue-badge.stunt {
+      background: #fee2e2;
+      color: var(--vermilion);
+      border-color: rgba(194, 59, 34, 0.4);
+    }
+
+    /* Overlays (Start & Game Over) — Martial Arts Scroll Aesthetic */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: radial-gradient(circle at 50% 40%, rgba(247, 239, 224, 0.84) 0%, rgba(28, 23, 19, 0.52) 100%);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      transition: opacity 0.25s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 470px;
+      max-height: 94vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #fffdf7 0%, #f9f2e3 100%);
+      border: 2px solid #2b241e;
+      border-radius: 22px;
+      padding: 20px 22px 18px;
+      box-shadow: 0 24px 60px rgba(20, 16, 12, 0.28), inset 0 0 0 4px rgba(185, 43, 29, 0.08);
+      text-align: center;
+      position: relative;
+    }
+
+    .modal-card::before,
+    .modal-card::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: #b92b1d;
+      border-style: solid;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    .modal-card::before {
+      top: 10px;
+      left: 10px;
+      border-width: 2.5px 0 0 2.5px;
+      border-top-left-radius: 4px;
+    }
+
+    .modal-card::after {
+      bottom: 10px;
+      right: 10px;
+      border-width: 0 2.5px 2.5px 0;
+      border-bottom-right-radius: 4px;
+    }
+
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(185, 43, 29, 0.09);
+      border: 1px solid rgba(185, 43, 29, 0.28);
+      color: #9f2216;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .seal-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #b92b1d;
+      color: #fffdf7;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .modal-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 28px;
+      font-weight: 900;
+      color: #181512;
+      letter-spacing: 0.01em;
+      line-height: 1.12;
+      margin-bottom: 5px;
+    }
+
+    .modal-sub {
+      font-size: 13.5px;
+      color: #574e45;
+      line-height: 1.42;
+      margin-bottom: 12px;
+      max-width: 390px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Hero Kick Centerpiece Stage */
+    .hero-art-frame {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #fffcf5 0%, #f4e7ce 100%);
+      border: 1.5px solid rgba(43, 36, 30, 0.16);
+      margin-bottom: 14px;
+      box-shadow: inset 0 2px 12px rgba(43, 36, 30, 0.06);
+    }
+
+    .hero-art-frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .hero-art-frame.compact {
+      margin-bottom: 11px;
+    }
+
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .how-step {
+      background: rgba(255, 253, 248, 0.85);
+      border: 1px solid rgba(43, 36, 30, 0.12);
+      border-radius: 12px;
+      padding: 8px 6px;
+    }
+
+    .how-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #181512;
+      color: #fffdf7;
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .how-text {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #2c251f;
+      line-height: 1.28;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 1.5px solid #0f4f32;
+      background: linear-gradient(135deg, #16794b 0%, #0f5a37 100%);
+      color: #fffdf7;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(15, 90, 55, 0.3);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 9px 22px rgba(15, 90, 55, 0.36);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(43, 36, 30, 0.22);
+      background: #fffdf8;
+      color: #1e1b18;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #f5ecda;
+      border-color: rgba(43, 36, 30, 0.38);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      color: #78350f;
+      border: 1.5px solid rgba(196, 131, 18, 0.5);
+      border-radius: 999px;
+      padding: 5px 15px;
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(196, 131, 18, 0.16);
+    }
+
+    .jackie-quote-box {
+      background: #fffcf4;
+      border: 1px solid rgba(185, 43, 29, 0.22);
+      border-left: 4px solid #b92b1d;
+      border-radius: 10px;
+      padding: 9px 13px;
+      margin-bottom: 12px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 13px;
+      font-style: italic;
+      color: #3b2d22;
+      line-height: 1.4;
+      text-align: left;
+    }
+
+    .jackie-quote-box strong {
+      font-family: 'Inter', sans-serif;
+      font-style: normal;
+      font-weight: 800;
+      font-size: 11.5px;
+      color: #9f2216;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: #fffdf8;
+      border: 1.5px solid rgba(43, 36, 30, 0.12);
+      border-radius: 13px;
+      padding: 9px 6px;
+    }
+
+    .stat-num {
+      font-size: 21px;
+      font-weight: 900;
+      color: #181512;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .stat-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      color: #6b6157;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+    }
+
+    .moves-learned {
+      text-align: left;
+      background: rgba(255, 253, 248, 0.9);
+      border: 1px solid rgba(43, 36, 30, 0.12);
+      border-radius: 13px;
+      padding: 9px 11px;
+      margin-bottom: 13px;
+      max-height: 108px;
+      overflow-y: auto;
+    }
+
+    .moves-learned-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #16794b;
+      margin-bottom: 6px;
+    }
+
+    .move-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .move-chip {
+      background: #f6eedc;
+      border: 1px solid rgba(43, 36, 30, 0.12);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #2c251f;
+    }
+
+    .best-line {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #6b6157;
+      margin-top: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 560px) {
+      #hud { padding: 8px 10px; }
+      .hud-pill { padding: 5px 8px; min-width: 52px; }
+      .hud-value { font-size: 15px; }
+      #forms-pill { display: none; }
+      .icon-btn { height: 38px; padding: 0 9px; font-size: 12px; }
+      .modal-card { padding: 18px 15px; }
+      .modal-title { font-size: 22px; }
+      #move-title { font-size: 14.5px; }
+      #move-tip { font-size: 12px; }
+      #cue-badge { font-size: 11.5px; padding: 5px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD -->
+    <header id="hud">
+      <div class="hud-group">
+        <div class="hud-pill" id="score-pill">
+          <span class="hud-label">Score</span>
+          <span class="hud-value" id="score-val">0</span>
+        </div>
+        <div class="hud-pill" id="combo-pill">
+          <span class="hud-label">Flow</span>
+          <span class="hud-value" id="combo-val">0x</span>
+        </div>
+        <div class="hud-pill" id="timer-pill">
+          <span class="hud-label" id="timer-label">Time</span>
+          <span class="hud-value" id="timer-val">45s</span>
+        </div>
+        <div class="hud-pill" id="forms-pill">
+          <span class="hud-label">Forms</span>
+          <span class="hud-value" id="forms-val">0/18</span>
+        </div>
+      </div>
+      <div class="hud-group">
+        <button class="icon-btn" id="mode-home-btn" title="Main Menu" aria-label="Main Menu">Menu</button>
+        <button class="icon-btn" id="mute-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊 On</button>
+      </div>
+    </header>
+
+    <!-- Interactive Canvas Stage -->
+    <main id="stage-wrap">
+      <canvas id="game-canvas" aria-label="Interactive Jackie Chan Tai-Chi Stick Figure"></canvas>
+    </main>
+
+    <!-- Bottom Tai-Chi Learning Bar -->
+    <footer id="move-banner">
+      <div class="move-info">
+        <div id="move-title">Ready in Wuji Stance</div>
+        <div id="move-tip">Tap any glowing body part on Jackie to flow through 18 authentic 24-Form Tai-Chi moves.</div>
+      </div>
+      <div id="cue-badge">Tap to Begin</div>
+    </footer>
+
+    <!-- Start Screen Overlay -->
+    <section class="overlay" id="start-overlay">
+      <div class="modal-card">
+        <div class="brand-eyebrow"><span class="seal-mini">太極</span> 18 Authentic Yang Forms</div>
+        <h1 class="modal-title">Jackie's Tai-Chi Flow</h1>
+        <p class="modal-sub">
+          Tap Jackie's glowing body parts to guide him through 18 gentle Tai-Chi forms, classic expressions &amp; iconic movie lines.
+        </p>
+
+        <div class="hero-art-frame" aria-hidden="true">
+          <svg viewBox="0 0 420 185" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="sunGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#d6402c" stop-opacity="0.92"/>
+                <stop offset="100%" stop-color="#b92b1d" stop-opacity="0.82"/>
+              </linearGradient>
+              <linearGradient id="inkWave" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#1e1b18" stop-opacity="0"/>
+                <stop offset="55%" stop-color="#1e1b18" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#c48312" stop-opacity="0.55"/>
+              </linearGradient>
+            </defs>
+            <!-- Distant Sumi-e Ink Mountains -->
+            <path d="M0 155 Q75 112 155 142 T315 128 T420 148 L420 185 L0 185 Z" fill="#1e1b18" opacity="0.06"/>
+            <path d="M0 168 Q110 138 220 158 T420 150 L420 185 L0 185 Z" fill="#1e1b18" opacity="0.08"/>
+            <!-- Iconic Vermilion Martial Arts Sun Disc -->
+            <circle cx="212" cy="92" r="64" fill="url(#sunGrad)"/>
+            <circle cx="212" cy="92" r="72" fill="none" stroke="#b92b1d" stroke-width="1.2" stroke-dasharray="4 5" opacity="0.4"/>
+            <!-- Dynamic Ink-Brush Kick Swoosh Arcs -->
+            <path d="M108 142 C175 152 268 118 338 56" fill="none" stroke="url(#inkWave)" stroke-width="12" stroke-linecap="round"/>
+            <path d="M292 66 L342 42 M302 82 L352 64 M284 52 L322 32" stroke="#1e1b18" stroke-width="2.2" stroke-linecap="round" opacity="0.38"/>
+            <!-- Floating Sakura Petals & Bamboo Leaves -->
+            <ellipse cx="78" cy="48" rx="6" ry="3" transform="rotate(-28 78 48)" fill="#e87991" opacity="0.72"/>
+            <ellipse cx="354" cy="118" rx="5.5" ry="2.8" transform="rotate(22 354 118)" fill="#e87991" opacity="0.7"/>
+            <ellipse cx="118" cy="34" rx="7" ry="2.6" transform="rotate(18 118 34)" fill="#16794b" opacity="0.45"/>
+            <ellipse cx="348" cy="34" rx="6.5" ry="2.4" transform="rotate(-35 348 34)" fill="#16794b" opacity="0.42"/>
+            <!-- Ground Shadow -->
+            <ellipse cx="172" cy="166" rx="44" ry="7" fill="#1e1b18" opacity="0.16"/>
+            <!-- STICK-FIGURE JACKIE CHAN DOING HIS FAMOUS HIGH FLYING SIDE KICK -->
+            <g stroke-linecap="round" stroke-linejoin="round">
+              <!-- Grounded / Pivot Supporting Leg (Dark Kung-Fu Trousers) -->
+              <path d="M188 106 L168 134 L152 160" fill="none" stroke="#24201c" stroke-width="10.5"/>
+              <!-- Pivot Kung-Fu Cloth Shoe -->
+              <ellipse cx="147" cy="162" rx="11" ry="5" fill="#181512"/>
+              <path d="M138 165 L156 165" stroke="#fffdf7" stroke-width="2.2"/>
+              <!-- Extended Famous High Side-Kick Leg! -->
+              <path d="M192 104 L248 84 L302 58" fill="none" stroke="#24201c" stroke-width="11"/>
+              <!-- Kicking Foot Kung-Fu Shoe (Side Kick Impact Angle) -->
+              <g transform="translate(306,56) rotate(-26)">
+                <ellipse cx="0" cy="0" rx="12" ry="5.5" fill="#181512"/>
+                <path d="M-9 3.5 L9 3.5" stroke="#fffdf7" stroke-width="2.3"/>
+              </g>
+              <!-- Chi Impact Burst at Kicking Foot -->
+              <circle cx="322" cy="48" r="10" fill="none" stroke="#f59e0b" stroke-width="2.5" opacity="0.85"/>
+              <circle cx="322" cy="48" r="18" fill="none" stroke="#fffdf7" stroke-width="1.6" stroke-dasharray="3 4" opacity="0.9"/>
+              <!-- Back Guard Arm (Cream Tang Suit Sleeve) -->
+              <path d="M162 66 L124 80 L96 64" fill="none" stroke="#2b241e" stroke-width="11.5"/>
+              <path d="M162 66 L124 80 L96 64" fill="none" stroke="#fffdf7" stroke-width="7.5"/>
+              <circle cx="94" cy="63" r="6.5" fill="#f3cfb3" stroke="#1e1b18" stroke-width="2"/>
+              <!-- Torso: Cream Tang Suit Tunic Leaned into Kick -->
+              <g transform="translate(174,84) rotate(-32)">
+                <path d="M-16 -24 L16 -24 L20 26 L-20 26 Z" fill="#fffdf7" stroke="#2b241e" stroke-width="2.6"/>
+                <!-- Mandarin Collar -->
+                <rect x="-8" y="-28" width="16" height="6" rx="2" fill="#1e1b18"/>
+                <!-- Placket & Frog Buttons -->
+                <line x1="0" y1="-22" x2="0" y2="20" stroke="#3f3832" stroke-width="1.6"/>
+                <line x1="-6" y1="-11" x2="6" y2="-11" stroke="#3f3832" stroke-width="1.6"/>
+                <line x1="-6" y1="-1" x2="6" y2="-1" stroke="#3f3832" stroke-width="1.6"/>
+                <line x1="-6" y1="9" x2="6" y2="9" stroke="#3f3832" stroke-width="1.6"/>
+                <!-- Flowing Crimson-Black Martial Arts Sash -->
+                <rect x="-20" y="16" width="40" height="7" rx="3" fill="#1e1b18"/>
+                <path d="M-6 23 Q-22 36 -34 32" fill="none" stroke="#1e1b18" stroke-width="4.5"/>
+                <path d="M2 23 Q-12 42 -26 42" fill="none" stroke="#b92b1d" stroke-width="3.8"/>
+              </g>
+              <!-- Front Guard Arm (Classic Martial Arts Open Palm) -->
+              <path d="M174 68 L206 60 L232 42" fill="none" stroke="#2b241e" stroke-width="11.5"/>
+              <path d="M174 68 L206 60 L232 42" fill="none" stroke="#fffdf7" stroke-width="7.5"/>
+              <circle cx="234" cy="40" r="6.5" fill="#f3cfb3" stroke="#1e1b18" stroke-width="2"/>
+              <!-- Expressive Jackie Chan Head -->
+              <g transform="translate(154,48) rotate(-12)">
+                <circle cx="0" cy="0" r="18" fill="#f8dac0" stroke="#1e1b18" stroke-width="2.6"/>
+                <!-- Signature Dark Hair Swoop -->
+                <path d="M-18 -2 A19 19 0 0 1 18 -3 Q10 -6 3 -10 Q-7 -4 -18 -2 Z" fill="#181512"/>
+                <!-- Focused Happy Eyes -->
+                <circle cx="-5.5" cy="1" r="1.8" fill="#1e1b18"/>
+                <circle cx="6.5" cy="1" r="1.8" fill="#1e1b18"/>
+                <path d="M-9 -4 L-2 -2 M3 -2 L10 -4" stroke="#1e1b18" stroke-width="1.6"/>
+                <!-- Warm Jackie Nose & Confident Grin -->
+                <path d="M-1.5 4.5 Q1 6.5 3 4.5" fill="none" stroke="#1e1b18" stroke-width="1.6"/>
+                <path d="M-5 9 Q1 14 7 9 Z" fill="#fff" stroke="#1e1b18" stroke-width="1.6"/>
+              </g>
+            </g>
+            <!-- Red Chop Stamp in Corner -->
+            <g transform="translate(22,20) rotate(-4)">
+              <rect x="0" y="0" width="28" height="28" rx="5" fill="#b92b1d"/>
+              <text x="14" y="19" text-anchor="middle" fill="#fffdf7" font-size="12" font-weight="900" font-family="serif">功夫</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="how-grid">
+          <div class="how-step">
+            <span class="how-num">1</span>
+            <div class="how-text">Watch the glowing Chi ring</div>
+          </div>
+          <div class="how-step">
+            <span class="how-num">2</span>
+            <div class="how-text">Tap that part on Jackie</div>
+          </div>
+          <div class="how-step">
+            <span class="how-num">3</span>
+            <div class="how-text">Catch stunts for bonus Chi</div>
+          </div>
+        </div>
+
+        <div class="btn-stack">
+          <button class="btn-primary" id="start-challenge-btn">Play 45s Tai-Chi Challenge</button>
+          <button class="btn-secondary" id="start-zen-btn">Zen Practice Mode (Learn All 18 Moves)</button>
+        </div>
+        <div class="best-line" id="start-best-line">Best Score: 0</div>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section class="overlay hidden" id="gameover-overlay">
+      <div class="modal-card">
+        <div class="brand-eyebrow"><span class="seal-mini">氣</span> Tai-Chi Session Complete</div>
+        <h2 class="modal-title">Round Complete!</h2>
+        <div class="rank-badge" id="final-rank">Cloud Hands Apprentice</div>
+
+        <div class="hero-art-frame compact" aria-hidden="true">
+          <svg viewBox="0 0 420 112" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 95 Q95 66 205 84 T420 82 L420 112 L0 112 Z" fill="#1e1b18" opacity="0.06"/>
+            <circle cx="210" cy="56" r="42" fill="#b92b1d" opacity="0.88"/>
+            <path d="M126 88 C186 94 266 72 326 28" fill="none" stroke="#c48312" stroke-width="7" stroke-linecap="round" opacity="0.38"/>
+            <g transform="translate(30,-20) scale(0.76)" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M188 106 L168 134 L152 160" fill="none" stroke="#24201c" stroke-width="10.5"/>
+              <ellipse cx="147" cy="162" rx="11" ry="5" fill="#181512"/>
+              <path d="M192 104 L248 84 L302 58" fill="none" stroke="#24201c" stroke-width="11"/>
+              <g transform="translate(306,56) rotate(-26)">
+                <ellipse cx="0" cy="0" rx="12" ry="5.5" fill="#181512"/>
+                <path d="M-9 3.5 L9 3.5" stroke="#fffdf7" stroke-width="2.3"/>
+              </g>
+              <circle cx="322" cy="48" r="10" fill="none" stroke="#f59e0b" stroke-width="2.6"/>
+              <path d="M162 66 L124 80 L96 64" fill="none" stroke="#2b241e" stroke-width="11.5"/>
+              <path d="M162 66 L124 80 L96 64" fill="none" stroke="#fffdf7" stroke-width="7.5"/>
+              <circle cx="94" cy="63" r="6.5" fill="#f3cfb3" stroke="#1e1b18" stroke-width="2"/>
+              <g transform="translate(174,84) rotate(-32)">
+                <path d="M-16 -24 L16 -24 L20 26 L-20 26 Z" fill="#fffdf7" stroke="#2b241e" stroke-width="2.6"/>
+                <rect x="-8" y="-28" width="16" height="6" rx="2" fill="#1e1b18"/>
+                <rect x="-20" y="16" width="40" height="7" rx="3" fill="#1e1b18"/>
+                <path d="M-6 23 Q-22 36 -34 32" fill="none" stroke="#1e1b18" stroke-width="4.5"/>
+                <path d="M2 23 Q-12 42 -26 42" fill="none" stroke="#b92b1d" stroke-width="3.8"/>
+              </g>
+              <path d="M174 68 L206 60 L232 42" fill="none" stroke="#2b241e" stroke-width="11.5"/>
+              <path d="M174 68 L206 60 L232 42" fill="none" stroke="#fffdf7" stroke-width="7.5"/>
+              <circle cx="234" cy="40" r="6.5" fill="#f3cfb3" stroke="#1e1b18" stroke-width="2"/>
+              <g transform="translate(154,48) rotate(-12)">
+                <circle cx="0" cy="0" r="18" fill="#f8dac0" stroke="#1e1b18" stroke-width="2.6"/>
+                <path d="M-18 -2 A19 19 0 0 1 18 -3 Q10 -6 3 -10 Q-7 -4 -18 -2 Z" fill="#181512"/>
+                <path d="M-8 1 A3.5 3.5 0 0 1 -2 1 M3 1 A3.5 3.5 0 0 1 9 1" fill="none" stroke="#1e1b18" stroke-width="1.8"/>
+                <path d="M-5 8 Q1 14 7 8 Z" fill="#fff" stroke="#1e1b18" stroke-width="1.6"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="jackie-quote-box" id="final-jackie-quote">
+          "Kung fu lives in everything we do." — <strong>Jackie Chan</strong>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-num" id="final-score">0</div>
+            <div class="stat-lbl">Score</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="final-combo">0x</div>
+            <div class="stat-lbl">Best Flow</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="final-acc">100%</div>
+            <div class="stat-lbl">Harmony</div>
+          </div>
+        </div>
+
+        <div class="moves-learned">
+          <div class="moves-learned-title" id="final-moves-title">Tai-Chi Moves Practiced (0/18)</div>
+          <div class="move-chip-list" id="final-moves-list"></div>
+        </div>
+
+        <div class="btn-stack">
+          <button class="btn-primary" id="restart-btn">Play Again (45s)</button>
+          <div class="btn-row">
+            <button class="btn-secondary" id="share-btn">Share Score</button>
+            <button class="btn-secondary" id="gameover-zen-btn">Zen Practice</button>
+          </div>
+        </div>
+        <div class="best-line" id="final-best-line">Best Score: 0</div>
+      </div>
+    </section>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================
+      // 1. AUDIO ENGINE (Synthesized Pentatonic Guzheng & Bowls)
+      // =========================================================
+      const SoundEngine = (() => {
+        let ctx = null;
+        let muted = false;
+        const scale = [293.66, 329.63, 369.99, 440.00, 493.88, 587.33, 659.25, 739.99, 880.00];
+
+        function ensureCtx() {
+          if (muted) return null;
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+          }
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        function playPluck(comboIndex, isPerfect) {
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          const freq = scale[comboIndex % scale.length];
+
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = isPerfect ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.005, now + 0.25);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(isPerfect ? 0.22 : 0.15, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + (isPerfect ? 0.65 : 0.4));
+
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.7);
+
+          if (isPerfect) {
+            const harm = c.createOscillator();
+            const hGain = c.createGain();
+            harm.type = 'sine';
+            harm.frequency.setValueAtTime(freq * 2, now);
+            hGain.gain.setValueAtTime(0.001, now);
+            hGain.gain.linearRampToValueAtTime(0.09, now + 0.02);
+            hGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.5);
+            harm.connect(hGain);
+            hGain.connect(c.destination);
+            harm.start(now);
+            harm.stop(now + 0.55);
+          }
+        }
+
+        function playBowl() {
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          [220, 441.5].forEach((f, i) => {
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(i === 0 ? 0.16 : 0.06, now + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.1);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(now);
+            osc.stop(now + 1.15);
+          });
+        }
+
+        function playStunt() {
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          [587.33, 739.99, 880.0, 1174.66].forEach((f, idx) => {
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = 'triangle';
+            const t = now + idx * 0.055;
+            osc.frequency.setValueAtTime(f, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.18, t + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(t);
+            osc.stop(t + 0.38);
+          });
+        }
+
+        function playMiss() {
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.18);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        }
+
+        function playGong() {
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          [146.83, 220.0, 293.66, 370.0].forEach((f, idx) => {
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = idx === 0 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(f, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.14 / (idx + 1), now + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0005, now + 1.5);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(now);
+            osc.stop(now + 1.6);
+          });
+        }
+
+        return {
+          unlock: ensureCtx,
+          playPluck,
+          playBowl,
+          playStunt,
+          playMiss,
+          playGong,
+          toggleMute() {
+            muted = !muted;
+            return muted;
+          },
+          isMuted: () => muted
+        };
+      })();
+
+      // =========================================================
+      // 2. JACKIE CHAN FAMOUS MOVIE LINES & APPRECIATION QUOTES
+      // =========================================================
+      const JACKIE_LINES = {
+        perfect: [
+          { text: 'Everything is kung fu!', source: 'The Karate Kid (2010)', expr: 'serene' },
+          { text: 'Kung fu lives in everything we do.', source: 'The Karate Kid (2010)', expr: 'serene' },
+          { text: 'Being still and doing nothing are two completely different things.', source: 'The Karate Kid (2010)', expr: 'serene' },
+          { text: 'When you are learning about a martial art, it is about respect.', source: 'Jackie Chan', expr: 'grin' },
+          { text: 'I only want my work to make people happy.', source: 'Jackie Chan', expr: 'grin' }
+        ],
+        combo: [
+          { text: 'The best fights are the ones we avoid.', source: 'Jackie Chan', expr: 'cheeky' },
+          { text: "I'm crazy, but I'm not stupid!", source: 'Jackie Chan', expr: 'cheeky' },
+          { text: 'Anyone can be a Superman, but nobody can be Jackie Chan!', source: 'Jackie Chan', expr: 'grin' },
+          { text: 'Do not let circumstances control you!', source: 'Jackie Chan', expr: 'determined' }
+        ],
+        stunt: [
+          { text: "I don't want trouble!", source: 'Rush Hour (1998)', expr: 'cheeky' },
+          { text: "Mou ta-hla! (Don't fight!)", source: 'Dragons Forever (1988)', expr: 'grin' },
+          { text: "It only hurts when I'm not laughing!", source: 'Jackie Chan', expr: 'grin' }
+        ],
+        miss: [
+          { text: "I don't want trouble!", source: 'Rush Hour (1998)', expr: 'whoa' },
+          { text: 'Life will knock us down, we choose to stand back up!', source: 'The Karate Kid (2010)', expr: 'whoa' },
+          { text: "It only hurts when I'm not laughing!", source: 'Jackie Chan', expr: 'whoa' }
+        ],
+        gameover: [
+          { text: 'Kung fu lives in everything we do.', source: 'The Karate Kid (2010)' },
+          { text: 'Life will knock us down, but we can choose whether or not to stand back up.', source: 'The Karate Kid (2010)' },
+          { text: 'Being still and doing nothing are two completely different things.', source: 'The Karate Kid (2010)' },
+          { text: 'I only want my work to make people happy.', source: 'Jackie Chan' },
+          { text: 'The best fights are the ones we avoid.', source: 'Jackie Chan' }
+        ]
+      };
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      // =========================================================
+      // 3. 18 AUTHENTIC 24-FORM YANG-STYLE TAI-CHI MOVES
+      //    (3 distinct moves per body part!)
+      // =========================================================
+      const BODY_PARTS = [
+        {
+          id: 'head',
+          label: 'Head',
+          keyHint: '1',
+          color: '#16794b',
+          moves: [
+            {
+              moveName: 'Opening Posture (Qǐ Shì)',
+              tip: 'Stand tall, relax your neck and shoulders — inhale calm as arms float up.',
+              pose: {
+                hipOffsetX: 0, hipOffsetY: 0.02, torsoLean: 0, headTilt: -0.04,
+                lShoulder: { x: -0.34, y: -1.12 }, lElbow: { x: -0.66, y: -0.92 }, lHand: { x: -0.58, y: -0.66 },
+                rShoulder: { x: 0.34, y: -1.12 }, rElbow: { x: 0.66, y: -0.92 }, rHand: { x: 0.58, y: -0.66 },
+                lKnee: { x: -0.30, y: 0.68 }, lFoot: { x: -0.34, y: 1.38 },
+                rKnee: { x: 0.30, y: 0.68 }, rFoot: { x: 0.34, y: 1.38 }
+              }
+            },
+            {
+              moveName: 'White Crane Spreads Its Wings (Bái Hè Liàng Chì)',
+              tip: 'Lift your crown tall as one arm rises high and one drops — boosts balance and coordination.',
+              pose: {
+                hipOffsetX: -0.06, hipOffsetY: -0.04, torsoLean: 0.05, headTilt: -0.10,
+                lShoulder: { x: -0.34, y: -1.12 }, lElbow: { x: -0.78, y: -0.66 }, lHand: { x: -0.62, y: -0.16 },
+                rShoulder: { x: 0.34, y: -1.12 }, rElbow: { x: 0.86, y: -1.36 }, rHand: { x: 0.52, y: -1.68 },
+                lKnee: { x: -0.34, y: 0.64 }, lFoot: { x: -0.52, y: 1.34 },
+                rKnee: { x: 0.24, y: 0.70 }, rFoot: { x: 0.28, y: 1.40 }
+              }
+            },
+            {
+              moveName: 'Closing Form (Shōu Shì)',
+              tip: 'Lower both arms smoothly as you exhale — regulates breath and calms the nervous system.',
+              pose: {
+                hipOffsetX: 0, hipOffsetY: 0.04, torsoLean: 0, headTilt: 0.08,
+                lShoulder: { x: -0.34, y: -1.10 }, lElbow: { x: -0.52, y: -0.58 }, lHand: { x: -0.38, y: -0.04 },
+                rShoulder: { x: 0.34, y: -1.10 }, rElbow: { x: 0.52, y: -0.58 }, rHand: { x: 0.38, y: -0.04 },
+                lKnee: { x: -0.22, y: 0.68 }, lFoot: { x: -0.22, y: 1.40 },
+                rKnee: { x: 0.22, y: 0.68 }, rFoot: { x: 0.22, y: 1.40 }
+              }
+            }
+          ]
+        },
+        {
+          id: 'leftArm',
+          label: 'Left Hand',
+          keyHint: '2',
+          color: '#0f766e',
+          moves: [
+            {
+              moveName: "Parting the Wild Horse's Mane (Yě Mǎ Fēn Zōng)",
+              tip: 'Sweep your left palm gently upward — opens the chest and loosens the upper back.',
+              pose: {
+                hipOffsetX: -0.14, hipOffsetY: 0.08, torsoLean: -0.14, headTilt: -0.08,
+                lShoulder: { x: -0.36, y: -1.08 }, lElbow: { x: -0.95, y: -1.02 }, lHand: { x: -1.38, y: -1.34 },
+                rShoulder: { x: 0.30, y: -1.10 }, rElbow: { x: 0.58, y: -0.58 }, rHand: { x: 0.32, y: -0.22 },
+                lKnee: { x: -0.52, y: 0.62 }, lFoot: { x: -0.68, y: 1.34 },
+                rKnee: { x: 0.26, y: 0.72 }, rFoot: { x: 0.52, y: 1.38 }
+              }
+            },
+            {
+              moveName: 'Single Whip (Dān Biān)',
+              tip: 'Extend left palm outward with right hand hooked — builds full-body balance and lateral stretch.',
+              pose: {
+                hipOffsetX: -0.16, hipOffsetY: 0.14, torsoLean: -0.08, headTilt: -0.16,
+                lShoulder: { x: -0.36, y: -1.08 }, lElbow: { x: -0.98, y: -1.12 }, lHand: { x: -1.48, y: -1.08 },
+                rShoulder: { x: 0.36, y: -1.08 }, rElbow: { x: 0.96, y: -1.18 }, rHand: { x: 1.32, y: -0.98 },
+                lKnee: { x: -0.56, y: 0.58 }, lFoot: { x: -0.78, y: 1.32 },
+                rKnee: { x: 0.34, y: 0.68 }, rFoot: { x: 0.66, y: 1.36 }
+              }
+            },
+            {
+              moveName: 'Play the Lute (Shǒu Huī Pí Pá)',
+              tip: 'Hold an imaginary lute with relaxed wrists — improves posture, arm strength, and focus.',
+              pose: {
+                hipOffsetX: 0.06, hipOffsetY: 0.04, torsoLean: -0.05, headTilt: -0.08,
+                lShoulder: { x: -0.34, y: -1.10 }, lElbow: { x: -0.82, y: -0.88 }, lHand: { x: -1.08, y: -1.18 },
+                rShoulder: { x: 0.34, y: -1.10 }, rElbow: { x: 0.44, y: -0.66 }, rHand: { x: -0.16, y: -0.68 },
+                lKnee: { x: -0.44, y: 0.66 }, lFoot: { x: -0.62, y: 1.34 },
+                rKnee: { x: 0.24, y: 0.70 }, rFoot: { x: 0.28, y: 1.38 }
+              }
+            }
+          ]
+        },
+        {
+          id: 'rightArm',
+          label: 'Right Hand',
+          keyHint: '3',
+          color: '#0369a1',
+          moves: [
+            {
+              moveName: 'Wave Hands Like Clouds (Yún Shǒu)',
+              tip: 'Float your hands gently side-to-side like clouds — eases shoulder and joint stiffness.',
+              pose: {
+                hipOffsetX: 0.14, hipOffsetY: 0.08, torsoLean: 0.14, headTilt: 0.08,
+                lShoulder: { x: -0.30, y: -1.10 }, lElbow: { x: -0.60, y: -0.58 }, lHand: { x: -0.28, y: -0.30 },
+                rShoulder: { x: 0.36, y: -1.08 }, rElbow: { x: 0.96, y: -1.04 }, rHand: { x: 1.38, y: -1.28 },
+                lKnee: { x: -0.26, y: 0.72 }, lFoot: { x: -0.52, y: 1.38 },
+                rKnee: { x: 0.52, y: 0.62 }, rFoot: { x: 0.68, y: 1.34 }
+              }
+            },
+            {
+              moveName: "Grasp the Bird's Tail (Lǎn Què Wěi)",
+              tip: 'Ward off, roll back, press, and push — integrates whole-body sequential coordination.',
+              pose: {
+                hipOffsetX: 0.12, hipOffsetY: 0.10, torsoLean: 0.12, headTilt: 0.10,
+                lShoulder: { x: -0.34, y: -1.08 }, lElbow: { x: -0.32, y: -0.78 }, lHand: { x: 0.42, y: -0.82 },
+                rShoulder: { x: 0.34, y: -1.08 }, rElbow: { x: 0.86, y: -0.88 }, rHand: { x: 1.24, y: -0.96 },
+                lKnee: { x: -0.32, y: 0.70 }, lFoot: { x: -0.60, y: 1.36 },
+                rKnee: { x: 0.48, y: 0.60 }, rFoot: { x: 0.68, y: 1.34 }
+              }
+            },
+            {
+              moveName: 'Fair Lady Works at Shuttles (Yù Nǚ Chuān Suō)',
+              tip: 'Lift one palm above the brow while pushing forward — boosts shoulder mobility.',
+              pose: {
+                hipOffsetX: 0.08, hipOffsetY: 0.06, torsoLean: 0.08, headTilt: 0.12,
+                lShoulder: { x: -0.34, y: -1.10 }, lElbow: { x: -0.76, y: -1.32 }, lHand: { x: -0.24, y: -1.56 },
+                rShoulder: { x: 0.34, y: -1.10 }, rElbow: { x: 0.90, y: -0.96 }, rHand: { x: 1.36, y: -1.06 },
+                lKnee: { x: -0.36, y: 0.68 }, lFoot: { x: -0.58, y: 1.36 },
+                rKnee: { x: 0.46, y: 0.62 }, rFoot: { x: 0.64, y: 1.34 }
+              }
+            }
+          ]
+        },
+        {
+          id: 'torso',
+          label: 'Core (Dantian)',
+          keyHint: '4',
+          color: '#b45309',
+          moves: [
+            {
+              moveName: 'Embrace the Tiger & Breathe',
+              tip: 'Gather energy to your belly — slow, deep breathing calms the heart and lowers stress.',
+              pose: {
+                hipOffsetX: 0, hipOffsetY: 0.16, torsoLean: 0, headTilt: 0,
+                lShoulder: { x: -0.34, y: -1.06 }, lElbow: { x: -0.78, y: -0.62 }, lHand: { x: -0.22, y: -0.46 },
+                rShoulder: { x: 0.34, y: -1.06 }, rElbow: { x: 0.78, y: -0.62 }, rHand: { x: 0.22, y: -0.46 },
+                lKnee: { x: -0.44, y: 0.62 }, lFoot: { x: -0.48, y: 1.32 },
+                rKnee: { x: 0.44, y: 0.62 }, rFoot: { x: 0.48, y: 1.32 }
+              }
+            },
+            {
+              moveName: 'Flash Arms Like a Fan (Shǎn Tōng Bèi)',
+              tip: 'Open both arms wide from the center — stretches the spine, chest, and ribcage.',
+              pose: {
+                hipOffsetX: 0, hipOffsetY: 0.08, torsoLean: -0.06, headTilt: 0.06,
+                lShoulder: { x: -0.36, y: -1.10 }, lElbow: { x: -0.96, y: -1.32 }, lHand: { x: -1.36, y: -1.52 },
+                rShoulder: { x: 0.36, y: -1.10 }, rElbow: { x: 0.98, y: -0.96 }, rHand: { x: 1.44, y: -0.84 },
+                lKnee: { x: -0.48, y: 0.62 }, lFoot: { x: -0.62, y: 1.34 },
+                rKnee: { x: 0.40, y: 0.66 }, rFoot: { x: 0.56, y: 1.36 }
+              }
+            },
+            {
+              moveName: 'Cross Hands (Shí Zì Shǒu)',
+              tip: 'Cross both wrists softly in front of the heart — centers posture and inner balance.',
+              pose: {
+                hipOffsetX: 0, hipOffsetY: 0.06, torsoLean: 0, headTilt: 0,
+                lShoulder: { x: -0.34, y: -1.10 }, lElbow: { x: -0.64, y: -0.78 }, lHand: { x: 0.14, y: -0.86 },
+                rShoulder: { x: 0.34, y: -1.10 }, rElbow: { x: 0.64, y: -0.78 }, rHand: { x: -0.14, y: -0.86 },
+                lKnee: { x: -0.34, y: 0.66 }, lFoot: { x: -0.36, y: 1.36 },
+                rKnee: { x: 0.34, y: 0.66 }, rFoot: { x: 0.36, y: 1.36 }
+              }
+            }
+          ]
+        },
+        {
+          id: 'leftLeg',
+          label: 'Left Leg',
+          keyHint: '5',
+          color: '#9333ea',
+          moves: [
+            {
+              moveName: 'Golden Rooster Stands on One Leg (Jīn Jī Dú Lì)',
+              tip: 'Lift one knee gently — strengthens legs and dramatically improves single-leg balance.',
+              pose: {
+                hipOffsetX: 0.08, hipOffsetY: -0.06, torsoLean: 0.06, headTilt: 0.04,
+                lShoulder: { x: -0.34, y: -1.12 }, lElbow: { x: -0.78, y: -1.26 }, lHand: { x: -0.52, y: -1.64 },
+                rShoulder: { x: 0.34, y: -1.12 }, rElbow: { x: 0.74, y: -0.72 }, rHand: { x: 0.92, y: -0.30 },
+                lKnee: { x: -0.54, y: 0.12 }, lFoot: { x: -0.44, y: 0.78 },
+                rKnee: { x: 0.16, y: 0.70 }, rFoot: { x: 0.18, y: 1.42 }
+              }
+            },
+            {
+              moveName: 'Step Back & Repulse Monkey (Dǎo Niǎn Hóu)',
+              tip: 'Step softly backward toe-to-heel — builds rear stability and prevents falls.',
+              pose: {
+                hipOffsetX: -0.10, hipOffsetY: 0.10, torsoLean: -0.10, headTilt: 0.08,
+                lShoulder: { x: -0.34, y: -1.08 }, lElbow: { x: -0.88, y: -0.92 }, lHand: { x: -1.26, y: -1.16 },
+                rShoulder: { x: 0.34, y: -1.08 }, rElbow: { x: 0.84, y: -0.86 }, rHand: { x: 1.18, y: -0.94 },
+                lKnee: { x: -0.58, y: 0.64 }, lFoot: { x: -0.86, y: 1.34 },
+                rKnee: { x: 0.24, y: 0.68 }, rFoot: { x: 0.36, y: 1.38 }
+              }
+            },
+            {
+              moveName: 'Needle at Sea Bottom (Hǎi Dǐ Zhēn)',
+              tip: 'Hinge softly at the hips and point down — gently stretches the back and hamstrings.',
+              pose: {
+                hipOffsetX: -0.04, hipOffsetY: 0.22, torsoLean: -0.24, headTilt: -0.14,
+                lShoulder: { x: -0.34, y: -0.98 }, lElbow: { x: -0.64, y: -0.62 }, lHand: { x: -0.44, y: -0.20 },
+                rShoulder: { x: 0.30, y: -1.00 }, rElbow: { x: 0.06, y: -0.42 }, rHand: { x: -0.12, y: 0.26 },
+                lKnee: { x: -0.42, y: 0.62 }, lFoot: { x: -0.54, y: 1.32 },
+                rKnee: { x: 0.34, y: 0.60 }, rFoot: { x: 0.48, y: 1.32 }
+              }
+            }
+          ]
+        },
+        {
+          id: 'rightLeg',
+          label: 'Right Leg',
+          keyHint: '6',
+          color: '#c23b22',
+          moves: [
+            {
+              moveName: 'Brush Knee & Twist Step (Lǒu Xī Ào Bù)',
+              tip: 'Step heel-to-toe and brush the knee — builds ankle stability and coordination.',
+              pose: {
+                hipOffsetX: 0.12, hipOffsetY: 0.18, torsoLean: 0.16, headTilt: 0.06,
+                lShoulder: { x: -0.34, y: -1.06 }, lElbow: { x: -0.72, y: -0.52 }, lHand: { x: -0.26, y: -0.04 },
+                rShoulder: { x: 0.34, y: -1.06 }, rElbow: { x: 0.86, y: -0.92 }, rHand: { x: 1.24, y: -0.78 },
+                lKnee: { x: -0.36, y: 0.68 }, lFoot: { x: -0.64, y: 1.34 },
+                rKnee: { x: 0.56, y: 0.52 }, rFoot: { x: 0.88, y: 1.32 }
+              }
+            },
+            {
+              moveName: 'High Pat on the Horse (Gāo Tàn Mǎ)',
+              tip: 'Shift weight softly and reach forward — strengthens thighs and steadies knees.',
+              pose: {
+                hipOffsetX: -0.04, hipOffsetY: 0.08, torsoLean: 0.10, headTilt: 0.06,
+                lShoulder: { x: -0.34, y: -1.08 }, lElbow: { x: -0.58, y: -0.68 }, lHand: { x: -0.18, y: -0.48 },
+                rShoulder: { x: 0.34, y: -1.08 }, rElbow: { x: 0.88, y: -1.16 }, rHand: { x: 1.34, y: -1.24 },
+                lKnee: { x: -0.36, y: 0.68 }, lFoot: { x: -0.44, y: 1.36 },
+                rKnee: { x: 0.44, y: 0.64 }, rFoot: { x: 0.72, y: 1.34 }
+              }
+            },
+            {
+              moveName: 'Apparent Close & Push (Rú Fēng Sì Bì)',
+              tip: 'Root both feet and push smoothly forward — strengthens core and steady stance.',
+              pose: {
+                hipOffsetX: 0.14, hipOffsetY: 0.12, torsoLean: 0.14, headTilt: 0.04,
+                lShoulder: { x: -0.30, y: -1.08 }, lElbow: { x: 0.24, y: -0.82 }, lHand: { x: 0.84, y: -0.92 },
+                rShoulder: { x: 0.36, y: -1.08 }, rElbow: { x: 0.76, y: -0.82 }, rHand: { x: 1.22, y: -0.92 },
+                lKnee: { x: -0.32, y: 0.68 }, lFoot: { x: -0.66, y: 1.36 },
+                rKnee: { x: 0.52, y: 0.58 }, rFoot: { x: 0.78, y: 1.34 }
+              }
+            }
+          ]
+        }
+      ];
+
+      const TOTAL_FORMS = BODY_PARTS.reduce((acc, p) => acc + p.moves.length, 0);
+
+      const IDLE_POSE = {
+        hipOffsetX: 0, hipOffsetY: 0,
+        torsoLean: 0, headTilt: 0,
+        lShoulder: { x: -0.34, y: -1.10 }, lElbow: { x: -0.68, y: -0.58 }, lHand: { x: -0.56, y: -0.14 },
+        rShoulder: { x: 0.34, y: -1.10 }, rElbow: { x: 0.68, y: -0.58 }, rHand: { x: 0.56, y: -0.14 },
+        lKnee: { x: -0.30, y: 0.68 }, lFoot: { x: -0.36, y: 1.38 },
+        rKnee: { x: 0.30, y: 0.68 }, rFoot: { x: 0.36, y: 1.38 }
+      };
+
+      const STUNT_POSE = {
+        hipOffsetX: 0, hipOffsetY: -0.10,
+        torsoLean: -0.10, headTilt: 0.12,
+        lShoulder: { x: -0.35, y: -1.12 }, lElbow: { x: -0.98, y: -1.25 }, lHand: { x: -1.35, y: -1.55 },
+        rShoulder: { x: 0.35, y: -1.12 }, rElbow: { x: 0.98, y: -1.25 }, rHand: { x: 1.35, y: -1.55 },
+        lKnee: { x: -0.45, y: 0.35 }, lFoot: { x: -0.78, y: 0.85 },
+        rKnee: { x: 0.18, y: 0.68 }, rFoot: { x: 0.18, y: 1.42 }
+      };
+
+      const WOBBLE_POSE = {
+        hipOffsetX: -0.12, hipOffsetY: 0.05,
+        torsoLean: -0.20, headTilt: 0.24,
+        lShoulder: { x: -0.34, y: -1.08 }, lElbow: { x: -0.88, y: -0.95 }, lHand: { x: -1.18, y: -0.65 },
+        rShoulder: { x: 0.34, y: -1.08 }, rElbow: { x: 0.72, y: -1.22 }, rHand: { x: 0.22, y: -1.62 },
+        lKnee: { x: -0.32, y: 0.68 }, lFoot: { x: -0.42, y: 1.38 },
+        rKnee: { x: 0.42, y: 0.64 }, rFoot: { x: 0.56, y: 1.34 }
+      };
+
+      function clonePose(p) {
+        return {
+          hipOffsetX: p.hipOffsetX,
+          hipOffsetY: p.hipOffsetY,
+          torsoLean: p.torsoLean,
+          headTilt: p.headTilt,
+          lShoulder: { ...p.lShoulder },
+          lElbow: { ...p.lElbow },
+          lHand: { ...p.lHand },
+          rShoulder: { ...p.rShoulder },
+          rElbow: { ...p.rElbow },
+          rHand: { ...p.rHand },
+          lKnee: { ...p.lKnee },
+          lFoot: { ...p.lFoot },
+          rKnee: { ...p.rKnee },
+          rFoot: { ...p.rFoot }
+        };
+      }
+
+      // =========================================================
+      // 4. GAME STATE & DOM REFERENCES
+      // =========================================================
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const scoreValEl = document.getElementById('score-val');
+      const comboValEl = document.getElementById('combo-val');
+      const timerValEl = document.getElementById('timer-val');
+      const timerLabelEl = document.getElementById('timer-label');
+      const timerPillEl = document.getElementById('timer-pill');
+      const formsValEl = document.getElementById('forms-val');
+      const moveTitleEl = document.getElementById('move-title');
+      const moveTipEl = document.getElementById('move-tip');
+      const cueBadgeEl = document.getElementById('cue-badge');
+      const startOverlay = document.getElementById('start-overlay');
+      const gameoverOverlay = document.getElementById('gameover-overlay');
+      const startBestLine = document.getElementById('start-best-line');
+      const finalBestLine = document.getElementById('final-best-line');
+      const finalRankEl = document.getElementById('final-rank');
+      const finalJackieQuoteEl = document.getElementById('final-jackie-quote');
+      const finalScoreEl = document.getElementById('final-score');
+      const finalComboEl = document.getElementById('final-combo');
+      const finalAccEl = document.getElementById('final-acc');
+      const finalMovesTitleEl = document.getElementById('final-moves-title');
+      const finalMovesListEl = document.getElementById('final-moves-list');
+      const toastEl = document.getElementById('toast');
+
+      const ROUND_SECONDS = 45;
+      let bestScore = 0;
+      try {
+        bestScore = parseInt(localStorage.getItem('jackie_taichi_best') || '0', 10) || 0;
+      } catch (e) {
+        bestScore = 0;
+      }
+
+      const state = {
+        mode: 'menu', // 'menu' | 'challenge' | 'zen' | 'gameover'
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        hits: 0,
+        attempts: 0,
+        timeLeft: ROUND_SECONDS,
+        fever: false,
+        movesPracticed: {},
+        partMoveIdx: { head: 0, leftArm: 0, rightArm: 0, torso: 0, leftLeg: 0, rightLeg: 0 },
+        currentPose: clonePose(IDLE_POSE),
+        targetPose: clonePose(IDLE_POSE),
+        poseHoldTimer: 0,
+        expression: 'smile', // 'smile' | 'serene' | 'grin' | 'determined' | 'cheeky' | 'whoa'
+        expressionTimer: 0,
+        speechBubble: null, // { text, source, life, maxLife }
+        activeCue: null,
+        stuntItem: null,
+        stuntCooldown: 9,
+        particles: [],
+        floatingTexts: [],
+        chiTrails: { left: [], right: [] },
+        leaves: [],
+        sashPhase: 0,
+        breathPhase: 0,
+        hoveredPart: null,
+        lastPartId: null,
+        width: 800,
+        height: 600,
+        unit: 90,
+        originX: 400,
+        originY: 320,
+        rafId: null,
+        lastTs: 0
+      };
+
+      function initLeaves() {
+        state.leaves = [];
+        for (let i = 0; i < 12; i++) {
+          state.leaves.push({
+            x: Math.random() * 1200,
+            y: Math.random() * 800,
+            vx: 14 + Math.random() * 18,
+            vy: 10 + Math.random() * 16,
+            size: 6 + Math.random() * 6,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 1.4,
+            isBlossom: i % 3 === 0
+          });
+        }
+      }
+
+      function showJackieQuote(category) {
+        const list = JACKIE_LINES[category] || JACKIE_LINES.perfect;
+        const chosen = pickRandom(list);
+        state.speechBubble = {
+          text: `"${chosen.text}"`,
+          source: chosen.source,
+          life: 2.8,
+          maxLife: 2.8
+        };
+        if (chosen.expr) {
+          state.expression = chosen.expr;
+          state.expressionTimer = 1.4;
+        }
+      }
+
+      // =========================================================
+      // 5. RESPONSIVE CANVAS SIZING
+      // =========================================================
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        state.width = Math.max(300, rect.width);
+        state.height = Math.max(300, rect.height);
+        canvas.width = Math.floor(state.width * dpr);
+        canvas.height = Math.floor(state.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const minDim = Math.min(state.width * 0.85, state.height * 0.90);
+        state.unit = Math.max(52, Math.min(112, minDim / 3.95));
+        state.originX = state.width * 0.5;
+        state.originY = state.height * 0.58;
+      }
+
+      // =========================================================
+      // 6. BODY PART WORLD POSITIONS & HITBOXES
+      // =========================================================
+      function getSkeletonPoints() {
+        const p = state.currentPose;
+        const U = state.unit;
+        const breath = Math.sin(state.breathPhase) * 0.035;
+        const hipX = state.originX + p.hipOffsetX * U;
+        const hipY = state.originY + (p.hipOffsetY + breath * 0.5) * U;
+
+        const neckX = hipX + Math.sin(p.torsoLean) * 1.12 * U;
+        const neckY = hipY - Math.cos(p.torsoLean) * 1.12 * U - breath * U;
+
+        const headX = neckX + Math.sin(p.torsoLean + p.headTilt) * 0.34 * U;
+        const headY = neckY - Math.cos(p.torsoLean + p.headTilt) * 0.34 * U;
+
+        const toWorld = (pt) => ({
+          x: hipX + pt.x * U,
+          y: hipY + (pt.y - breath * 0.4) * U
+        });
+
+        const lShoulder = toWorld(p.lShoulder);
+        const lElbow = toWorld(p.lElbow);
+        const lHand = toWorld(p.lHand);
+        const rShoulder = toWorld(p.rShoulder);
+        const rElbow = toWorld(p.rElbow);
+        const rHand = toWorld(p.rHand);
+        const lKnee = toWorld(p.lKnee);
+        const lFoot = toWorld(p.lFoot);
+        const rKnee = toWorld(p.rKnee);
+        const rFoot = toWorld(p.rFoot);
+
+        const torsoCenter = {
+          x: (hipX + neckX) * 0.5,
+          y: (hipY + neckY) * 0.5 + 0.08 * U
+        };
+
+        return {
+          hip: { x: hipX, y: hipY },
+          neck: { x: neckX, y: neckY },
+          head: { x: headX, y: headY },
+          torso: torsoCenter,
+          lShoulder, lElbow, lHand,
+          rShoulder, rElbow, rHand,
+          lKnee, lFoot,
+          rKnee, rFoot
+        };
+      }
+
+      function getPartAnchors(skel) {
+        const U = state.unit;
+        return {
+          head: { x: skel.head.x, y: skel.head.y, r: U * 0.42 },
+          leftArm: { x: (skel.lElbow.x + skel.lHand.x) * 0.52, y: (skel.lElbow.y + skel.lHand.y) * 0.52, r: U * 0.48 },
+          rightArm: { x: (skel.rElbow.x + skel.rHand.x) * 0.52, y: (skel.rElbow.y + skel.rHand.y) * 0.52, r: U * 0.48 },
+          torso: { x: skel.torso.x, y: skel.torso.y, r: U * 0.44 },
+          leftLeg: { x: (skel.lKnee.x + skel.lFoot.x) * 0.5, y: (skel.lKnee.y + skel.lFoot.y) * 0.5, r: U * 0.48 },
+          rightLeg: { x: (skel.rKnee.x + skel.rFoot.x) * 0.5, y: (skel.rKnee.y + skel.rFoot.y) * 0.5, r: U * 0.48 }
+        };
+      }
+
+      function findHitPart(px, py) {
+        const skel = getSkeletonPoints();
+        const anchors = getPartAnchors(skel);
+        let bestId = null;
+        let bestDist = Infinity;
+
+        if (state.activeCue && state.mode === 'challenge') {
+          const a = anchors[state.activeCue.partId];
+          if (a) {
+            const d = Math.hypot(px - a.x, py - a.y);
+            if (d <= a.r * 1.25) return state.activeCue.partId;
+          }
+        }
+
+        for (const part of BODY_PARTS) {
+          const a = anchors[part.id];
+          const d = Math.hypot(px - a.x, py - a.y);
+          if (d <= a.r * 1.15 && d < bestDist) {
+            bestDist = d;
+            bestId = part.id;
+          }
+        }
+        return bestId;
+      }
+
+      // =========================================================
+      // 7. GAMEPLAY MECHANICS (18 MOVES, QUOTES, STUNTS, SCORING)
+      // =========================================================
+      function spawnParticles(x, y, color, count, speedScale = 1) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const speed = (60 + Math.random() * 140) * speedScale;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 25,
+            r: 3 + Math.random() * 4.5,
+            color,
+            life: 0.55 + Math.random() * 0.4,
+            maxLife: 0.95
+          });
+        }
+      }
+
+      function addFloatingText(x, y, text, color, scale = 1) {
+        state.floatingTexts.push({
+          x, y,
+          text,
+          color,
+          scale,
+          life: 1.05,
+          maxLife: 1.05
+        });
+      }
+
+      function spawnNextCue() {
+        const elapsed = ROUND_SECONDS - state.timeLeft;
+        const progress = Math.max(0, Math.min(1, elapsed / ROUND_SECONDS));
+        const maxTime = Math.max(1.65, 3.1 - progress * 1.4);
+
+        const candidates = BODY_PARTS.filter((p) => p.id !== state.lastPartId);
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        state.lastPartId = chosen.id;
+
+        const isGolden = chosen.id === 'torso' && elapsed > 10 && Math.random() < 0.35;
+
+        state.activeCue = {
+          partId: chosen.id,
+          timer: maxTime,
+          maxTime,
+          isGolden,
+          tapsLeft: isGolden ? 2 : 1
+        };
+
+        updateCueBadge();
+      }
+
+      function spawnStuntSurprise() {
+        const fromLeft = Math.random() < 0.5;
+        const types = [
+          { type: 'teacup', emoji: '🍵', label: 'Catch the Teacup!' },
+          { type: 'blossom', emoji: '🌸', label: 'Catch the Blossom!' },
+          { type: 'scroll', emoji: '📜', label: 'Secret Scroll!' }
+        ];
+        const chosen = types[Math.floor(Math.random() * types.length)];
+        const startX = fromLeft ? 44 : state.width - 44;
+        const startY = state.height * (0.24 + Math.random() * 0.28);
+        const vx = (fromLeft ? 1 : -1) * (state.width * 0.14);
+
+        state.stuntItem = {
+          ...chosen,
+          x: startX,
+          y: startY,
+          vx,
+          vy: -20,
+          rot: 0,
+          life: 4.4,
+          maxLife: 4.4,
+          radius: 36
+        };
+
+        cueBadgeEl.textContent = chosen.emoji + ' ' + chosen.label;
+        cueBadgeEl.className = 'stunt';
+      }
+
+      function updateCueBadge() {
+        if (state.mode === 'zen') {
+          const learned = Object.keys(state.movesPracticed).length;
+          cueBadgeEl.textContent = `Zen Mode • ${learned}/${TOTAL_FORMS} Forms`;
+          cueBadgeEl.className = '';
+          return;
+        }
+        if (state.mode !== 'challenge' || !state.activeCue) {
+          cueBadgeEl.textContent = 'Ready';
+          cueBadgeEl.className = '';
+          return;
+        }
+        const part = BODY_PARTS.find((p) => p.id === state.activeCue.partId);
+        if (state.activeCue.isGolden) {
+          cueBadgeEl.textContent = '✨ DOUBLE-TAP CORE (+3s)';
+          cueBadgeEl.className = 'fever';
+        } else if (state.fever) {
+          cueBadgeEl.textContent = '🔥 2x • Tap ' + part.label;
+          cueBadgeEl.className = 'fever';
+        } else {
+          cueBadgeEl.textContent = 'Tap ' + part.label;
+          cueBadgeEl.className = '';
+        }
+      }
+
+      function updateHUD() {
+        scoreValEl.textContent = state.score.toLocaleString();
+        comboValEl.textContent = state.combo + 'x';
+        formsValEl.textContent = Object.keys(state.movesPracticed).length + '/' + TOTAL_FORMS;
+        if (state.mode === 'zen') {
+          timerLabelEl.textContent = 'Mode';
+          timerValEl.textContent = 'Zen';
+          timerPillEl.classList.remove('urgent');
+        } else {
+          timerLabelEl.textContent = 'Time';
+          const secs = Math.ceil(Math.max(0, state.timeLeft));
+          timerValEl.textContent = secs + 's';
+          timerPillEl.classList.toggle('urgent', state.mode === 'challenge' && secs <= 8);
+        }
+      }
+
+      function performMove(partId, quality, clickX, clickY) {
+        const part = BODY_PARTS.find((p) => p.id === partId);
+        if (!part) return;
+
+        // Cycle through all 3 authentic Tai-Chi moves for this body part!
+        const idx = state.partMoveIdx[partId] % part.moves.length;
+        const move = part.moves[idx];
+        state.partMoveIdx[partId] = (idx + 1) % part.moves.length;
+
+        state.targetPose = clonePose(move.pose);
+        state.poseHoldTimer = state.mode === 'zen' ? 2.6 : 1.15;
+        state.movesPracticed[move.moveName] = (state.movesPracticed[move.moveName] || 0) + 1;
+
+        moveTitleEl.textContent = `${move.moveName} (${idx + 1}/${part.moves.length})`;
+        moveTipEl.textContent = move.tip;
+
+        const skel = getSkeletonPoints();
+        const anchor = getPartAnchors(skel)[partId];
+        const fx = clickX || anchor.x;
+        const fy = clickY || anchor.y;
+
+        if (state.mode === 'zen') {
+          if (partId === 'torso') SoundEngine.playBowl();
+          else SoundEngine.playPluck(Object.keys(state.movesPracticed).length, true);
+          state.expression = idx === 1 ? 'cheeky' : 'serene';
+          state.expressionTimer = 1.6;
+          if (Object.values(state.movesPracticed).reduce((a, b) => a + b, 0) % 2 === 1) {
+            showJackieQuote('perfect');
+          }
+          spawnParticles(fx, fy, part.color, 14, 0.85);
+          addFloatingText(fx, fy - 24, move.moveName.split(' (')[0], part.color, 0.92);
+          updateHUD();
+          updateCueBadge();
+          return;
+        }
+
+        // Challenge scoring
+        state.attempts += 1;
+        state.hits += 1;
+        state.combo += 1;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+        const wasFever = state.fever;
+        state.fever = state.combo >= 6;
+        if (state.fever && !wasFever) {
+          SoundEngine.playGong();
+          addFloatingText(state.originX, state.originY - state.unit * 1.9, 'GOLDEN CHI FLOW! 2x', '#b45309', 1.25);
+          spawnParticles(state.originX, state.originY - state.unit * 0.5, '#f59e0b', 28, 1.3);
+          showJackieQuote('combo');
+          state.expression = 'determined';
+          state.expressionTimer = 1.8;
+        }
+
+        const isPerfect = quality === 'perfect';
+        const basePts = isPerfect ? 150 : 85;
+        const mult = (state.fever ? 2 : 1) + Math.floor(state.combo / 5) * 0.5;
+        const gained = Math.round(basePts * mult);
+        state.score += gained;
+
+        if (partId === 'torso') SoundEngine.playBowl();
+        else SoundEngine.playPluck(state.combo, isPerfect);
+
+        if (!state.fever) {
+          state.expression = isPerfect ? (state.combo % 3 === 0 ? 'cheeky' : 'serene') : 'grin';
+          state.expressionTimer = 1.0;
+        } else {
+          state.expression = 'determined';
+          state.expressionTimer = 1.1;
+        }
+
+        // Trigger Jackie Chan appreciation movie line on milestones or perfect streaks
+        if (state.combo === 3 || state.combo === 6 || (state.combo > 6 && state.combo % 4 === 0)) {
+          showJackieQuote('combo');
+        } else if (isPerfect && state.hits % 3 === 1) {
+          showJackieQuote('perfect');
+        }
+
+        const labelText = isPerfect ? `PERFECT! +${gained}` : `GOOD FLOW +${gained}`;
+        const labelColor = isPerfect ? '#16794b' : '#b45309';
+        spawnParticles(fx, fy, state.fever ? '#f59e0b' : part.color, isPerfect ? 18 : 11, isPerfect ? 1.15 : 0.85);
+        addFloatingText(fx, fy - 28, labelText, labelColor, isPerfect ? 1.1 : 0.95);
+        updateHUD();
+      }
+
+      function handleMiss(reasonText, x, y) {
+        state.attempts += 1;
+        state.combo = 0;
+        state.fever = false;
+        state.targetPose = clonePose(WOBBLE_POSE);
+        state.poseHoldTimer = 0.65;
+        state.expression = 'whoa';
+        state.expressionTimer = 0.95;
+        SoundEngine.playMiss();
+        showJackieQuote('miss');
+        addFloatingText(x || state.originX, (y || state.originY) - 40, reasonText, '#c23b22', 0.95);
+        moveTitleEl.textContent = 'Jackie says: "Hehe, find your balance!"';
+        moveTipEl.textContent = 'Take a calm breath and tap the next glowing Chi ring.';
+        updateHUD();
+      }
+
+      function handleCanvasPointer(px, py) {
+        SoundEngine.unlock();
+        if (state.mode !== 'challenge' && state.mode !== 'zen') return;
+
+        // 1. Check Surprise Stunt Item first!
+        if (state.stuntItem) {
+          const d = Math.hypot(px - state.stuntItem.x, py - state.stuntItem.y);
+          if (d <= state.stuntItem.radius * 1.45) {
+            const bonus = state.fever ? 500 : 300;
+            state.score += bonus;
+            state.combo += 1;
+            if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+            state.targetPose = clonePose(STUNT_POSE);
+            state.poseHoldTimer = 0.95;
+            state.expression = 'cheeky';
+            state.expressionTimer = 1.3;
+            SoundEngine.playStunt();
+            showJackieQuote('stunt');
+            spawnParticles(state.stuntItem.x, state.stuntItem.y, '#c23b22', 24, 1.35);
+            addFloatingText(state.stuntItem.x, state.stuntItem.y - 26, `JACKIE STUNT! +${bonus}`, '#c23b22', 1.2);
+            moveTitleEl.textContent = 'Classic Jackie Save! ' + state.stuntItem.emoji;
+            moveTipEl.textContent = 'Quick reflexes! Keep your Tai-Chi flow going.';
+            state.stuntItem = null;
+            updateHUD();
+            updateCueBadge();
+            return;
+          }
+        }
+
+        // 2. Check Body Parts
+        const hitPart = findHitPart(px, py);
+        if (!hitPart) return;
+
+        if (state.mode === 'zen') {
+          performMove(hitPart, 'perfect', px, py);
+          return;
+        }
+
+        if (!state.activeCue) return;
+
+        if (hitPart === state.activeCue.partId) {
+          if (state.activeCue.tapsLeft > 1) {
+            state.activeCue.tapsLeft -= 1;
+            SoundEngine.playPluck(state.combo, false);
+            spawnParticles(px, py, '#f59e0b', 10, 0.8);
+            addFloatingText(px, py - 24, 'ONE MORE TAP!', '#b45309', 1.0);
+            return;
+          }
+
+          const ratio = state.activeCue.timer / state.activeCue.maxTime;
+          const quality = ratio >= 0.12 && ratio <= 0.72 ? 'perfect' : 'good';
+
+          if (state.activeCue.isGolden) {
+            state.timeLeft = Math.min(ROUND_SECONDS, state.timeLeft + 3);
+            addFloatingText(state.originX, state.originY - state.unit * 1.6, '+3s BREATH BONUS!', '#16794b', 1.15);
+          }
+
+          performMove(hitPart, quality, px, py);
+          spawnNextCue();
+        } else {
+          handleMiss('Oops! Wrong part', px, py);
+        }
+      }
+
+      // =========================================================
+      // 8. RENDERING (DOJO, JACKIE CHAN STICK FIGURE, SPEECH BUBBLE)
+      // =========================================================
+      function drawBackground() {
+        const w = state.width;
+        const h = state.height;
+
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.42, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+        if (state.fever) {
+          grad.addColorStop(0, '#fffbeb');
+          grad.addColorStop(0.6, '#fef3c7');
+          grad.addColorStop(1, '#f3dfb8');
+        } else {
+          grad.addColorStop(0, '#fdf9f0');
+          grad.addColorStop(0.65, '#f6eedc');
+          grad.addColorStop(1, '#e8dcc3');
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Soft sunrise/sun disc behind Jackie
+        ctx.save();
+        const sunR = Math.min(w, h) * 0.28;
+        ctx.beginPath();
+        ctx.arc(state.originX, state.originY - state.unit * 0.45, sunR, 0, Math.PI * 2);
+        ctx.fillStyle = state.fever ? 'rgba(245, 158, 11, 0.16)' : 'rgba(194, 59, 34, 0.065)';
+        ctx.fill();
+        ctx.restore();
+
+        // Subtle sumi-e distant ink mountains
+        ctx.save();
+        ctx.fillStyle = 'rgba(30, 27, 24, 0.045)';
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.78);
+        ctx.quadraticCurveTo(w * 0.22, h * 0.58, w * 0.48, h * 0.74);
+        ctx.quadraticCurveTo(w * 0.76, h * 0.55, w, h * 0.75);
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Courtyard Tai-Chi stone mat under Jackie's feet
+        const matY = state.originY + state.unit * 1.46;
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(state.originX, matY, state.unit * 1.45, state.unit * 0.28, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(30, 27, 24, 0.07)';
+        ctx.fill();
+        ctx.strokeStyle = state.fever ? 'rgba(217, 119, 6, 0.35)' : 'rgba(22, 121, 75, 0.2)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Drifting bamboo leaves & cherry blossoms
+        for (const leaf of state.leaves) {
+          ctx.save();
+          ctx.translate(leaf.x, leaf.y);
+          ctx.rotate(leaf.rot);
+          ctx.fillStyle = leaf.isBlossom ? 'rgba(232, 121, 145, 0.45)' : 'rgba(22, 121, 75, 0.24)';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, leaf.size, leaf.size * 0.45, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawChiTrails() {
+        ['left', 'right'].forEach((side) => {
+          const pts = state.chiTrails[side];
+          if (pts.length < 2) return;
+          ctx.save();
+          ctx.lineCap = 'round';
+          for (let i = 1; i < pts.length; i++) {
+            const alpha = (i / pts.length) * (state.fever ? 0.55 : 0.3);
+            ctx.strokeStyle = state.fever
+              ? `rgba(245, 158, 11, ${alpha})`
+              : `rgba(22, 121, 75, ${alpha})`;
+            ctx.lineWidth = (i / pts.length) * (state.unit * 0.16);
+            ctx.beginPath();
+            ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
+            ctx.lineTo(pts[i].x, pts[i].y);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+      }
+
+      function drawLimb(a, b, c, color, width) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.lineTo(c.x, c.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawJackieStickFigure(skel) {
+        const U = state.unit;
+        const ink = '#1e1b18';
+        const tunicColor = '#fffdf7';
+        const tunicOutline = '#2c2621';
+        const pantsColor = '#272320';
+        const limbW = Math.max(5.5, U * 0.105);
+
+        // Soft shadow on ground
+        ctx.save();
+        ctx.fillStyle = 'rgba(30, 27, 24, 0.16)';
+        ctx.beginPath();
+        ctx.ellipse(skel.hip.x, state.originY + U * 1.44, U * 0.62, U * 0.12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 1. LEGS (Martial Arts Trousers)
+        drawLimb(skel.hip, skel.lKnee, skel.lFoot, pantsColor, limbW * 1.35);
+        drawLimb(skel.hip, skel.rKnee, skel.rFoot, pantsColor, limbW * 1.35);
+
+        // Traditional Kung-Fu Cloth Shoes
+        [skel.lFoot, skel.rFoot].forEach((foot, idx) => {
+          const dir = idx === 0 ? -1 : 1;
+          ctx.save();
+          ctx.translate(foot.x, foot.y);
+          ctx.fillStyle = '#181512';
+          ctx.beginPath();
+          ctx.ellipse(dir * U * 0.08, 0, U * 0.15, U * 0.075, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fffdf7';
+          ctx.fillRect(-U * 0.06 + dir * U * 0.07, U * 0.04, U * 0.2, U * 0.032);
+          ctx.restore();
+        });
+
+        // 2. ARMS (Traditional Cream Kung-Fu Sleeves + Stick-Figure Hands)
+        drawLimb(skel.lShoulder, skel.lElbow, skel.lHand, tunicOutline, limbW * 1.48);
+        drawLimb(skel.lShoulder, skel.lElbow, skel.lHand, tunicColor, limbW * 1.08);
+        drawLimb(skel.rShoulder, skel.rElbow, skel.rHand, tunicOutline, limbW * 1.48);
+        drawLimb(skel.rShoulder, skel.rElbow, skel.rHand, tunicColor, limbW * 1.08);
+
+        [skel.lHand, skel.rHand].forEach((hand) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(hand.x, hand.y, U * 0.105, 0, Math.PI * 2);
+          ctx.fillStyle = '#f3cfb3';
+          ctx.fill();
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = ink;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 3. TORSO (Iconic Cream Tang Suit Kung-Fu Tunic with Frog Buttons & Sash)
+        ctx.save();
+        const torsoAngle = Math.atan2(skel.hip.x - skel.neck.x, skel.hip.y - skel.neck.y);
+        const torsoLen = Math.hypot(skel.hip.x - skel.neck.x, skel.hip.y - skel.neck.y);
+
+        ctx.translate(skel.neck.x, skel.neck.y);
+        ctx.rotate(-torsoAngle);
+
+        const topW = U * 0.36;
+        const botW = U * 0.42;
+        ctx.beginPath();
+        ctx.moveTo(-topW, 0);
+        ctx.lineTo(topW, 0);
+        ctx.lineTo(botW, torsoLen + U * 0.14);
+        ctx.lineTo(-botW, torsoLen + U * 0.14);
+        ctx.closePath();
+        ctx.fillStyle = tunicColor;
+        ctx.fill();
+        ctx.lineWidth = Math.max(2.5, U * 0.036);
+        ctx.strokeStyle = tunicOutline;
+        ctx.stroke();
+
+        // Mandarin collar
+        ctx.fillStyle = '#1e1b18';
+        ctx.beginPath();
+        ctx.roundRect(-U * 0.15, -U * 0.06, U * 0.30, U * 0.10, 4);
+        ctx.fill();
+
+        // Center placket + 3 frog buttons
+        ctx.strokeStyle = '#3f3832';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, U * 0.04);
+        ctx.lineTo(0, torsoLen * 0.92);
+        ctx.stroke();
+
+        for (let i = 1; i <= 3; i++) {
+          const by = torsoLen * (0.22 * i);
+          ctx.beginPath();
+          ctx.moveTo(-U * 0.11, by);
+          ctx.lineTo(U * 0.11, by);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, by, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#1e1b18';
+          ctx.fill();
+        }
+
+        // Flowing Sash
+        const sashY = torsoLen * 0.88;
+        ctx.fillStyle = state.fever ? '#c23b22' : '#1e1b18';
+        ctx.beginPath();
+        ctx.roundRect(-botW * 0.98, sashY - U * 0.06, botW * 1.96, U * 0.13, 5);
+        ctx.fill();
+
+        const sway1 = Math.sin(state.sashPhase) * U * 0.16;
+        const sway2 = Math.cos(state.sashPhase * 1.15) * U * 0.14;
+        ctx.strokeStyle = state.fever ? '#c23b22' : '#1e1b18';
+        ctx.lineWidth = Math.max(4, U * 0.07);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(U * 0.08, sashY + U * 0.04);
+        ctx.quadraticCurveTo(U * 0.18 + sway1, sashY + U * 0.28, U * 0.12 + sway1 * 1.3, sashY + U * 0.48);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(U * 0.14, sashY + U * 0.04);
+        ctx.quadraticCurveTo(U * 0.28 + sway2, sashY + U * 0.22, U * 0.26 + sway2 * 1.2, sashY + U * 0.38);
+        ctx.stroke();
+
+        ctx.restore();
+
+        // 4. HEAD (Expressive Jackie Chan Stick-Figure Portrait with 6 Iconic Expressions!)
+        ctx.save();
+        ctx.translate(skel.head.x, skel.head.y);
+        ctx.rotate(state.currentPose.headTilt * 0.6);
+
+        const headR = U * 0.28;
+        ctx.beginPath();
+        ctx.arc(0, 0, headR, 0, Math.PI * 2);
+        ctx.fillStyle = '#f8dac0';
+        ctx.fill();
+        ctx.lineWidth = Math.max(2.6, U * 0.038);
+        ctx.strokeStyle = ink;
+        ctx.stroke();
+
+        // Warm rosy cheeks on happy/serene expressions
+        if (state.expression === 'serene' || state.expression === 'grin' || state.expression === 'cheeky') {
+          ctx.fillStyle = 'rgba(232, 114, 114, 0.28)';
+          ctx.beginPath();
+          ctx.ellipse(-headR * 0.52, headR * 0.28, headR * 0.16, headR * 0.09, 0, 0, Math.PI * 2);
+          ctx.ellipse(headR * 0.52, headR * 0.28, headR * 0.16, headR * 0.09, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Jackie Chan's signature thick dark hair swoop
+        ctx.fillStyle = '#181512';
+        ctx.beginPath();
+        ctx.arc(0, -headR * 0.12, headR * 1.07, Math.PI * 1.04, Math.PI * 1.96);
+        ctx.quadraticCurveTo(headR * 0.6, -headR * 0.22, headR * 0.18, -headR * 0.44);
+        ctx.quadraticCurveTo(-headR * 0.35, -headR * 0.16, -headR * 0.98, -headR * 0.1);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crimson Headband during Golden Chi Flow
+        if (state.fever) {
+          ctx.strokeStyle = '#c23b22';
+          ctx.lineWidth = headR * 0.22;
+          ctx.beginPath();
+          ctx.moveTo(-headR * 0.95, -headR * 0.28);
+          ctx.lineTo(headR * 0.95, -headR * 0.28);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = ink;
+        ctx.fillStyle = ink;
+        ctx.lineWidth = Math.max(2, U * 0.026);
+        ctx.lineCap = 'round';
+
+        // 6 Iconic Jackie Chan Facial Expressions
+        if (state.expression === 'serene') {
+          // Peaceful Tai-Chi Master closed-eye smile
+          ctx.beginPath();
+          ctx.arc(-headR * 0.34, headR * 0.06, headR * 0.16, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(headR * 0.34, headR * 0.06, headR * 0.16, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.stroke();
+        } else if (state.expression === 'whoa') {
+          // Classic comedic "I don't want trouble!" startled Jackie eyes + sweat drop
+          ctx.fillStyle = '#fff';
+          ctx.beginPath();
+          ctx.arc(-headR * 0.34, headR * 0.02, headR * 0.16, 0, Math.PI * 2);
+          ctx.arc(headR * 0.34, headR * 0.02, headR * 0.16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = ink;
+          ctx.beginPath();
+          ctx.arc(-headR * 0.34, headR * 0.02, headR * 0.065, 0, Math.PI * 2);
+          ctx.arc(headR * 0.34, headR * 0.02, headR * 0.065, 0, Math.PI * 2);
+          ctx.fill();
+          // Raised worried eyebrows
+          ctx.beginPath();
+          ctx.moveTo(-headR * 0.52, -headR * 0.20);
+          ctx.lineTo(-headR * 0.18, -headR * 0.26);
+          ctx.moveTo(headR * 0.18, -headR * 0.26);
+          ctx.lineTo(headR * 0.52, -headR * 0.20);
+          ctx.stroke();
+          // Comic blue sweat drop
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.moveTo(headR * 0.78, -headR * 0.18);
+          ctx.quadraticCurveTo(headR * 0.94, headR * 0.04, headR * 0.78, headR * 0.08);
+          ctx.quadraticCurveTo(headR * 0.62, headR * 0.04, headR * 0.78, -headR * 0.18);
+          ctx.fill();
+        } else if (state.expression === 'determined') {
+          // Focused kung-fu master furrowed brows
+          ctx.beginPath();
+          ctx.moveTo(-headR * 0.52, -headR * 0.14);
+          ctx.lineTo(-headR * 0.16, -headR * 0.04);
+          ctx.moveTo(headR * 0.52, -headR * 0.14);
+          ctx.lineTo(headR * 0.16, -headR * 0.04);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(-headR * 0.34, headR * 0.06, headR * 0.085, 0, Math.PI * 2);
+          ctx.arc(headR * 0.34, headR * 0.06, headR * 0.085, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (state.expression === 'cheeky') {
+          // Playful Drunken Master wink + raised brow!
+          ctx.beginPath();
+          ctx.arc(-headR * 0.34, headR * 0.04, headR * 0.09, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-headR * 0.50, -headR * 0.16);
+          ctx.quadraticCurveTo(-headR * 0.34, -headR * 0.26, -headR * 0.18, -headR * 0.16);
+          ctx.stroke();
+          // Winking right eye
+          ctx.beginPath();
+          ctx.arc(headR * 0.34, headR * 0.06, headR * 0.15, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.stroke();
+        } else if (state.expression === 'grin') {
+          // Crinkly joyful Jackie laughing eyes
+          ctx.beginPath();
+          ctx.arc(-headR * 0.34, headR * 0.05, headR * 0.14, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(headR * 0.34, headR * 0.05, headR * 0.14, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.stroke();
+        } else {
+          // Warm friendly default Jackie eyes
+          ctx.beginPath();
+          ctx.arc(-headR * 0.34, headR * 0.04, headR * 0.085, 0, Math.PI * 2);
+          ctx.arc(headR * 0.34, headR * 0.04, headR * 0.085, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Signature rounded Jackie nose
+        ctx.beginPath();
+        ctx.arc(0, headR * 0.22, headR * 0.11, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+
+        // Mouth matching expression
+        ctx.beginPath();
+        if (state.expression === 'whoa') {
+          ctx.arc(0, headR * 0.52, headR * 0.15, 0, Math.PI * 2);
+          ctx.fillStyle = '#c23b22';
+          ctx.fill();
+          ctx.stroke();
+        } else if (state.expression === 'grin' || state.expression === 'cheeky') {
+          ctx.arc(0, headR * 0.35, headR * 0.33, 0.1 * Math.PI, 0.9 * Math.PI);
+          ctx.closePath();
+          ctx.fillStyle = '#fff';
+          ctx.fill();
+          ctx.stroke();
+        } else if (state.expression === 'determined') {
+          ctx.moveTo(-headR * 0.22, headR * 0.48);
+          ctx.quadraticCurveTo(0, headR * 0.54, headR * 0.24, headR * 0.42);
+          ctx.stroke();
+        } else {
+          ctx.arc(0, headR * 0.34, headR * 0.28, 0.18 * Math.PI, 0.82 * Math.PI);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawSpeechBubble(skel) {
+        const b = state.speechBubble;
+        if (!b || state.mode === 'menu' || state.mode === 'gameover') return;
+
+        const alpha = Math.min(1, b.life / 0.45);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        const maxW = Math.min(270, state.width - 28);
+        ctx.font = '800 13px Inter, sans-serif';
+
+        // Word-wrap quote cleanly into 1-2 lines
+        const words = b.text.split(' ');
+        const lines = [];
+        let cur = '';
+        for (const w of words) {
+          const test = cur ? cur + ' ' + w : w;
+          if (ctx.measureText(test).width > maxW - 28 && cur) {
+            lines.push(cur);
+            cur = w;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+
+        const lineH = 17;
+        const padX = 14;
+        const padY = 9;
+        const textW = Math.max(
+          ...lines.map((l) => ctx.measureText(l).width),
+          ctx.measureText('— ' + b.source).width * 0.85
+        );
+        const boxW = Math.min(maxW, textW + padX * 2);
+        const boxH = lines.length * lineH + 16 + padY * 2;
+
+        // Place neatly above Jackie's head, clamped inside viewport
+        const bx = Math.max(12, Math.min(state.width - boxW - 12, skel.head.x - boxW * 0.5));
+        const by = Math.max(10, skel.head.y - state.unit * 0.42 - boxH - 12);
+
+        // Bubble shadow & card
+        ctx.fillStyle = '#fffdf8';
+        ctx.strokeStyle = '#1e1b18';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, boxW, boxH, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        // Pointer triangle toward Jackie's head
+        const tipX = Math.max(bx + 18, Math.min(bx + boxW - 18, skel.head.x));
+        ctx.beginPath();
+        ctx.moveTo(tipX - 7, by + boxH - 1);
+        ctx.lineTo(tipX, by + boxH + 9);
+        ctx.lineTo(tipX + 7, by + boxH - 1);
+        ctx.closePath();
+        ctx.fillStyle = '#fffdf8';
+        ctx.fill();
+        ctx.stroke();
+        // Hide inner seam
+        ctx.fillRect(tipX - 6, by + boxH - 3, 12, 3);
+
+        // Quote text
+        ctx.fillStyle = '#1e1b18';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.font = '800 13px Inter, sans-serif';
+        lines.forEach((line, i) => {
+          ctx.fillText(line, bx + boxW * 0.5, by + padY + i * lineH);
+        });
+
+        // Attribution line
+        ctx.fillStyle = '#b45309';
+        ctx.font = '700 10.5px Inter, sans-serif';
+        ctx.fillText('— ' + b.source, bx + boxW * 0.5, by + padY + lines.length * lineH + 3);
+
+        ctx.restore();
+      }
+
+      function drawInteractiveRings(skel) {
+        const anchors = getPartAnchors(skel);
+
+        if (state.mode === 'zen') {
+          for (const part of BODY_PARTS) {
+            const a = anchors[part.id];
+            const isHover = state.hoveredPart === part.id;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(a.x, a.y, a.r * (isHover ? 0.82 : 0.68), 0, Math.PI * 2);
+            ctx.strokeStyle = isHover ? part.color : 'rgba(22, 121, 75, 0.32)';
+            ctx.lineWidth = isHover ? 3.5 : 2;
+            ctx.setLineDash([6, 6]);
+            ctx.stroke();
+            ctx.restore();
+          }
+          return;
+        }
+
+        if (state.mode === 'challenge' && state.activeCue) {
+          const cue = state.activeCue;
+          const a = anchors[cue.partId];
+          const part = BODY_PARTS.find((p) => p.id === cue.partId);
+          if (!a || !part) return;
+
+          const ratio = Math.max(0, cue.timer / cue.maxTime);
+          const ringColor = cue.isGolden ? '#d97706' : (state.fever ? '#f59e0b' : '#16794b');
+          const innerR = a.r * 0.62;
+          const outerR = innerR + ratio * a.r * 1.15;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, innerR, 0, Math.PI * 2);
+          ctx.fillStyle = cue.isGolden ? 'rgba(245, 158, 11, 0.22)' : 'rgba(22, 121, 75, 0.16)';
+          ctx.fill();
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = ringColor;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, outerR, 0, Math.PI * 2);
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = ratio < 0.25 ? '#c23b22' : ringColor;
+          ctx.globalAlpha = 0.85;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          const tagText = cue.isGolden ? '2x TAP CORE!' : `TAP ${part.label.toUpperCase()}`;
+          ctx.font = '800 13px Inter, sans-serif';
+          const tw = ctx.measureText(tagText).width;
+          const pillW = tw + 20;
+          const pillH = 26;
+          const pillX = Math.max(10, Math.min(state.width - pillW - 10, a.x - pillW * 0.5));
+          const pillY = Math.max(12, a.y - innerR - 34);
+
+          ctx.fillStyle = cue.isGolden ? '#b45309' : '#1e1b18';
+          ctx.beginPath();
+          ctx.roundRect(pillX, pillY, pillW, pillH, 999);
+          ctx.fill();
+
+          ctx.fillStyle = '#fffdf8';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tagText, pillX + pillW * 0.5, pillY + pillH * 0.5 + 0.5);
+          ctx.restore();
+        }
+      }
+
+      function drawStuntItem() {
+        const s = state.stuntItem;
+        if (!s) return;
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        const pulse = 1 + Math.sin(performance.now() * 0.012) * 0.1;
+        ctx.scale(pulse, pulse);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, s.radius, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 250, 240, 0.94)';
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#c23b22';
+        ctx.stroke();
+
+        ctx.rotate(s.rot);
+        ctx.font = '32px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(s.emoji, 0, 2);
+        ctx.restore();
+
+        ctx.save();
+        ctx.font = '800 11px Inter, sans-serif';
+        ctx.fillStyle = '#c23b22';
+        ctx.textAlign = 'center';
+        ctx.fillText('TAP BONUS!', s.x, s.y + s.radius + 14);
+        ctx.restore();
+      }
+
+      function drawParticlesAndTexts() {
+        for (const p of state.particles) {
+          const alpha = Math.max(0, p.life / p.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * alpha, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const ft of state.floatingTexts) {
+          const alpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = `900 ${Math.round(17 * ft.scale)}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = 'rgba(255, 253, 248, 0.92)';
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+      }
+
+      // =========================================================
+      // 9. UPDATE LOOP
+      // =========================================================
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function update(dt) {
+        state.breathPhase += dt * 2.1;
+        state.sashPhase += dt * (state.fever ? 6.5 : 3.4);
+
+        const smooth = Math.min(1, dt * 8.5);
+        const cur = state.currentPose;
+        const tgt = state.targetPose;
+
+        cur.hipOffsetX = lerp(cur.hipOffsetX, tgt.hipOffsetX, smooth);
+        cur.hipOffsetY = lerp(cur.hipOffsetY, tgt.hipOffsetY, smooth);
+        cur.torsoLean = lerp(cur.torsoLean, tgt.torsoLean, smooth);
+        cur.headTilt = lerp(cur.headTilt, tgt.headTilt, smooth);
+
+        ['lShoulder', 'lElbow', 'lHand', 'rShoulder', 'rElbow', 'rHand', 'lKnee', 'lFoot', 'rKnee', 'rFoot'].forEach((k) => {
+          cur[k].x = lerp(cur[k].x, tgt[k].x, smooth);
+          cur[k].y = lerp(cur[k].y, tgt[k].y, smooth);
+        });
+
+        if (state.poseHoldTimer > 0) {
+          state.poseHoldTimer -= dt;
+          if (state.poseHoldTimer <= 0) {
+            state.targetPose = clonePose(IDLE_POSE);
+          }
+        }
+
+        if (state.expressionTimer > 0) {
+          state.expressionTimer -= dt;
+          if (state.expressionTimer <= 0) {
+            state.expression = 'smile';
+          }
+        }
+
+        if (state.speechBubble) {
+          state.speechBubble.life -= dt;
+          if (state.speechBubble.life <= 0) {
+            state.speechBubble = null;
+          }
+        }
+
+        const skel = getSkeletonPoints();
+        state.chiTrails.left.push({ x: skel.lHand.x, y: skel.lHand.y });
+        state.chiTrails.right.push({ x: skel.rHand.x, y: skel.rHand.y });
+        if (state.chiTrails.left.length > 14) state.chiTrails.left.shift();
+        if (state.chiTrails.right.length > 14) state.chiTrails.right.shift();
+
+        for (const leaf of state.leaves) {
+          leaf.x += leaf.vx * dt;
+          leaf.y += leaf.vy * dt;
+          leaf.rot += leaf.vrot * dt;
+          if (leaf.x > state.width + 20) leaf.x = -20;
+          if (leaf.y > state.height + 20) leaf.y = -20;
+        }
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 120 * dt;
+          p.life -= dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+
+        for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatingTexts[i];
+          ft.y -= 38 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+        }
+
+        if (state.mode === 'challenge') {
+          state.timeLeft -= dt;
+          if (state.timeLeft <= 0) {
+            state.timeLeft = 0;
+            endChallenge();
+            return;
+          }
+          updateHUD();
+
+          if (state.activeCue) {
+            state.activeCue.timer -= dt;
+            if (state.activeCue.timer <= 0) {
+              const a = getPartAnchors(skel)[state.activeCue.partId];
+              handleMiss('Missed the flow!', a ? a.x : state.originX, a ? a.y : state.originY);
+              spawnNextCue();
+            }
+          }
+
+          if (!state.stuntItem) {
+            state.stuntCooldown -= dt;
+            if (state.stuntCooldown <= 0 && state.timeLeft > 6) {
+              spawnStuntSurprise();
+              state.stuntCooldown = 13 + Math.random() * 4;
+            }
+          } else {
+            const s = state.stuntItem;
+            s.x += s.vx * dt;
+            s.y += Math.sin(s.life * 4) * 32 * dt;
+            s.rot += 1.8 * dt;
+            s.life -= dt;
+            if (s.life <= 0 || s.x < -50 || s.x > state.width + 50) {
+              state.stuntItem = null;
+              updateCueBadge();
+            }
+          }
+        }
+      }
+
+      function render() {
+        drawBackground();
+        drawChiTrails();
+        const skel = getSkeletonPoints();
+        drawJackieStickFigure(skel);
+        drawInteractiveRings(skel);
+        drawStuntItem();
+        drawSpeechBubble(skel);
+        drawParticlesAndTexts();
+      }
+
+      function loop(ts) {
+        if (!state.lastTs) state.lastTs = ts;
+        const dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+        state.lastTs = ts;
+
+        update(dt);
+        render();
+        state.rafId = requestAnimationFrame(loop);
+      }
+
+      // =========================================================
+      // 10. FLOW CONTROLLERS (START, ZEN, GAME OVER, SHARE)
+      // =========================================================
+      function getMasterRank(score) {
+        if (score >= 4200) return "Jackie's Tai-Chi Grandmaster 🏆";
+        if (score >= 2800) return 'Golden Crane Master 🦢';
+        if (score >= 1600) return 'Bamboo Balance Sage 🎋';
+        if (score >= 800) return 'Cloud Hands Apprentice ☁️';
+        return 'Morning Courtyard Walker 🌅';
+      }
+
+      function resetRoundState(newMode) {
+        state.mode = newMode;
+        state.score = 0;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.hits = 0;
+        state.attempts = 0;
+        state.timeLeft = ROUND_SECONDS;
+        state.fever = false;
+        state.movesPracticed = {};
+        state.partMoveIdx = { head: 0, leftArm: 0, rightArm: 0, torso: 0, leftLeg: 0, rightLeg: 0 };
+        state.targetPose = clonePose(IDLE_POSE);
+        state.poseHoldTimer = 0;
+        state.expression = 'smile';
+        state.speechBubble = null;
+        state.activeCue = null;
+        state.stuntItem = null;
+        state.stuntCooldown = 10;
+        state.particles = [];
+        state.floatingTexts = [];
+        state.lastPartId = null;
+
+        startOverlay.classList.add('hidden');
+        gameoverOverlay.classList.add('hidden');
+
+        if (newMode === 'challenge') {
+          moveTitleEl.textContent = 'Tai-Chi Flow Started!';
+          moveTipEl.textContent = 'Tap the glowing body part on Jackie to flow through 18 authentic Tai-Chi moves.';
+          SoundEngine.playGong();
+          showJackieQuote('perfect');
+          spawnNextCue();
+        } else if (newMode === 'zen') {
+          moveTitleEl.textContent = 'Zen Practice Mode (18 Forms)';
+          moveTipEl.textContent = 'Tap any body part repeatedly to cycle through all 3 Tai-Chi moves for that part!';
+          SoundEngine.playBowl();
+          showJackieQuote('perfect');
+        }
+
+        updateHUD();
+        updateCueBadge();
+      }
+
+      function endChallenge() {
+        state.mode = 'gameover';
+        state.activeCue = null;
+        state.stuntItem = null;
+        state.speechBubble = null;
+        state.targetPose = clonePose(IDLE_POSE);
+        state.expression = 'grin';
+        SoundEngine.playGong();
+
+        if (state.score > bestScore) {
+          bestScore = state.score;
+          try {
+            localStorage.setItem('jackie_taichi_best', String(bestScore));
+          } catch (e) {}
+        }
+
+        const acc = state.attempts > 0 ? Math.round((state.hits / state.attempts) * 100) : 100;
+        finalRankEl.textContent = getMasterRank(state.score);
+        finalScoreEl.textContent = state.score.toLocaleString();
+        finalComboEl.textContent = state.maxCombo + 'x';
+        finalAccEl.textContent = acc + '%';
+        finalBestLine.textContent = 'Best Score: ' + bestScore.toLocaleString();
+        startBestLine.textContent = 'Best Score: ' + bestScore.toLocaleString();
+
+        const q = pickRandom(JACKIE_LINES.gameover);
+        finalJackieQuoteEl.innerHTML = `"${q.text}" — <strong>${q.source}</strong>`;
+
+        finalMovesListEl.innerHTML = '';
+        const learnedNames = Object.keys(state.movesPracticed);
+        finalMovesTitleEl.textContent = `Tai-Chi Moves Practiced (${learnedNames.length}/${TOTAL_FORMS})`;
+        if (learnedNames.length === 0) {
+          const chip = document.createElement('span');
+          chip.className = 'move-chip';
+          chip.textContent = 'Wuji Breathing Stance';
+          finalMovesListEl.appendChild(chip);
+        } else {
+          learnedNames.forEach((name) => {
+            const chip = document.createElement('span');
+            chip.className = 'move-chip';
+            chip.textContent = `${name} (${state.movesPracticed[name]}x)`;
+            finalMovesListEl.appendChild(chip);
+          });
+        }
+
+        updateHUD();
+        updateCueBadge();
+        gameoverOverlay.classList.remove('hidden');
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function shareScore() {
+        const acc = state.attempts > 0 ? Math.round((state.hits / state.attempts) * 100) : 100;
+        const rank = getMasterRank(state.score);
+        const formsCount = Object.keys(state.movesPracticed).length;
+        const text = `🥋 Jackie's Tai-Chi Flow\nScore: ${state.score.toLocaleString()} | Best Flow: ${state.maxCombo}x | Harmony: ${acc}%\nForms Practiced: ${formsCount}/${TOTAL_FORMS} | Rank: ${rank}\nCan you beat my Tai-Chi flow?`;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('Score card copied — ready to share!');
+          }).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Score card copied — ready to share!');
+        } catch (e) {
+          showToast('Score: ' + state.score.toLocaleString() + '!');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // =========================================================
+      // 11. EVENT LISTENERS (POINTER, KEYBOARD, BUTTONS)
+      // =========================================================
+      function getCanvasPoint(evt) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: evt.clientX - rect.left,
+          y: evt.clientY - rect.top
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const pt = getCanvasPoint(e);
+        handleCanvasPointer(pt.x, pt.y);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (state.mode !== 'zen' && state.mode !== 'challenge') {
+          state.hoveredPart = null;
+          return;
+        }
+        const pt = getCanvasPoint(e);
+        state.hoveredPart = findHitPart(pt.x, pt.y);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (state.mode !== 'challenge' && state.mode !== 'zen') return;
+        const idx = parseInt(e.key, 10) - 1;
+        if (idx >= 0 && idx < BODY_PARTS.length) {
+          const skel = getSkeletonPoints();
+          const a = getPartAnchors(skel)[BODY_PARTS[idx].id];
+          handleCanvasPointer(a.x, a.y);
+        }
+      });
+
+      document.getElementById('start-challenge-btn').addEventListener('click', () => {
+        SoundEngine.unlock();
+        resetRoundState('challenge');
+      });
+
+      document.getElementById('start-zen-btn').addEventListener('click', () => {
+        SoundEngine.unlock();
+        resetRoundState('zen');
+      });
+
+      document.getElementById('restart-btn').addEventListener('click', () => {
+        SoundEngine.unlock();
+        resetRoundState('challenge');
+      });
+
+      document.getElementById('gameover-zen-btn').addEventListener('click', () => {
+        SoundEngine.unlock();
+        resetRoundState('zen');
+      });
+
+      document.getElementById('share-btn').addEventListener('click', shareScore);
+
+      document.getElementById('mode-home-btn').addEventListener('click', () => {
+        state.mode = 'menu';
+        state.activeCue = null;
+        state.stuntItem = null;
+        state.speechBubble = null;
+        state.targetPose = clonePose(IDLE_POSE);
+        gameoverOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+        updateHUD();
+        updateCueBadge();
+      });
+
+      document.getElementById('mute-btn').addEventListener('click', (e) => {
+        const muted = SoundEngine.toggleMute();
+        e.currentTarget.textContent = muted ? '🔇 Off' : '🔊 On';
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      window.onload = () => {
+        startBestLine.textContent = 'Best Score: ' + bestScore.toLocaleString();
+        initLeaves();
+        resizeCanvas();
+        updateHUD();
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.rafId = requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
