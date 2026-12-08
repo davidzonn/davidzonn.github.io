@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G11 Coin — Crypto ICO</title>
+<style>
+  @font-face { font-family: 'Playfair'; src: url(assets/fonts/Playfair.woff2) format('woff2'); font-weight: 400 900; font-display: block }
+  @font-face { font-family: 'Playfair'; src: url(assets/fonts/PlayfairItalic.woff2) format('woff2'); font-weight: 400 900; font-style: italic; font-display: block }
+  @font-face { font-family: 'Garamond'; src: url(assets/fonts/Garamond.woff2) format('woff2'); font-weight: 400 800; font-display: block }
+  @font-face { font-family: 'Garamond'; src: url(assets/fonts/GaramondItalic.woff2) format('woff2'); font-weight: 400 800; font-style: italic; font-display: block }
+  @font-face { font-family: 'Anton'; src: url(assets/fonts/Anton.woff2) format('woff2'); font-display: block }
+  @font-face { font-family: 'Space Grotesk'; src: url(assets/fonts/SpaceGrotesk.woff2) format('woff2'); font-weight: 300 700; font-display: block }
+  @font-face { font-family: 'JetBrains Mono'; src: url(assets/fonts/JetBrainsMono.woff2) format('woff2'); font-weight: 100 800; font-display: block }
+  :root {
+    /* old finance: ink on certificate paper */
+    --paper: #FBE7D1; --ink: #1D1A16; --ink2: #5E5448; --rule: rgba(29,26,22,.4); --red: #A8281E;
+    /* crypto: neon on night */
+    --night: #0B0A1F; --lite: #EFEDFF; --dim: #9A96C4; --line: rgba(160,150,255,.25);
+    --cyan: #2CF5E0; --mag: #FF3DCB; --vio: #7B5CFF; --lime: #C6FF3D; --nred: #FF4D5E;
+    --neonink: linear-gradient(92deg, #0A9FB4, #6B4BFF 52%, #E0189F);
+    --ease: cubic-bezier(.2,.7,.2,1);
+    --disp: 'Playfair', Georgia, serif; --text: 'Garamond', Georgia, serif;
+    --sans: 'Space Grotesk', Arial, sans-serif; --mono: 'JetBrains Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-variant-numeric: lining-nums !important }
+  html, body { height: 100%; background: #000; overflow: hidden }
+  body { font-family: var(--text); color: var(--ink); cursor: none; font-variant-numeric: lining-nums }
+  b, strong { font-weight: 700 }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%); overflow: hidden; background: var(--night) }
+  #page { position: absolute; left: 0; right: 0; top: 76px; height: 874px; background: var(--paper) url(assets/art/bg.webp) center / 104% 110% no-repeat; overflow: hidden }
+
+  /* ---------- Token-sale HUD (the crypto frame around the paper) ---------- */
+  #hud { position: absolute; left: 0; right: 0; top: 0; height: 76px; display: flex; align-items: center; gap: 34px; padding: 0 44px; z-index: 6;
+    font-family: var(--sans); color: var(--lite); background: var(--night); border-bottom: 1px solid var(--line); box-shadow: 0 6px 30px rgba(123,92,255,.35) }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 26px; letter-spacing: 3px }
+  .brand img { width: 42px; height: 42px; filter: drop-shadow(0 0 10px rgba(123,92,255,.9)) }
+  .pill { display: flex; align-items: center; gap: 10px; font: 600 17px var(--mono); letter-spacing: 2px; padding: 8px 16px; border-radius: 30px; border: 1px solid var(--line); color: var(--dim) }
+  .pill i { width: 10px; height: 10px; border-radius: 50%; background: var(--dim) }
+  .live .pill { color: var(--lime); border-color: rgba(198,255,61,.5) }
+  .live .pill i { background: var(--lime); box-shadow: 0 0 12px var(--lime); animation: blink 1.2s ease-in-out infinite }
+  .rug .pill { color: var(--nred); border-color: rgba(255,77,94,.6) } .rug .pill i { background: var(--nred); box-shadow: 0 0 12px var(--nred); animation: none }
+  @keyframes blink { 50% { opacity: .25 } }
+  #sec { flex: 1; text-align: center; font: 500 18px var(--mono); letter-spacing: 5px; color: var(--dim); text-transform: uppercase }
+  .kv { text-align: right; line-height: 1.05 }
+  .kv small { display: block; font: 500 13px var(--mono); letter-spacing: 3px; color: var(--dim) }
+  .kv b { font: 700 30px var(--mono); letter-spacing: 1px }
+  #raised { color: var(--cyan) } .rug #raised { color: var(--nred) }
+  #clock.warn, #clock.over { color: var(--nred) }
+  #pace { display: none; font: 500 13px var(--mono); color: var(--lime); letter-spacing: 1px } .pace #pace { display: block }
+
+  /* ---------- Price tape (also the progress bar) ---------- */
+  #tape { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; z-index: 6; background: var(--night); border-top: 1px solid var(--line); box-shadow: 0 -6px 30px rgba(123,92,255,.35) }
+  #chart { position: absolute; inset: 0; width: 100%; height: 100% }
+  #cline { fill: none; stroke: var(--lime); stroke-width: 3; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgba(198,255,61,.7)) }
+  #carea { fill: url(#gA); opacity: .55 }
+  .down #cline { stroke: var(--nred); filter: drop-shadow(0 0 8px rgba(255,77,94,.8)) } .down #carea { fill: url(#gB) }
+  #cbase { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 4 8; opacity: .6 }
+  #ctip { fill: #fff }
+  #quote { position: absolute; left: 44px; top: 12px; font: 600 17px var(--mono); letter-spacing: 2px; color: var(--dim) }
+  #quote b { color: var(--lite); font-size: 22px; margin: 0 10px 0 8px } #quote em { font-style: normal; color: var(--lime) }
+  .down #quote em { color: var(--nred) }
+
+  /* ---------- Slides ---------- */
+  .slide { position: absolute; inset: 0; visibility: hidden; opacity: 0; transform: translateY(22px); transition: opacity .55s ease, transform .7s var(--ease) }
+  .slide.on { visibility: visible } .slide.show { opacity: 1; transform: none }
+  .slide.leave { opacity: 0; transform: translateY(-18px); transition: opacity .4s ease, transform .5s ease }
+  .slide > *, .abs { position: absolute }
+  .rv, .fr { opacity: 0; transform: translateY(20px); transition: opacity .7s ease, transform .9s var(--ease) }
+  .show .rv { opacity: 1; transform: none; transition-delay: calc(var(--d, 0) * 1s + .25s) }
+  .fr.on { opacity: 1; transform: none; transition-delay: calc(var(--d, 0) * 1s) }
+  .static .slide, .static .rv, .static .fr { transition: none !important } .static .rv, .static .fr { opacity: 1; transform: none }
+
+  .eng { display: block }
+  .kick { left: 120px; top: 62px; font: 600 23px var(--text); letter-spacing: 7px; color: var(--red); text-transform: uppercase }
+  h1 { left: 120px; right: 120px; top: 98px; font: 700 66px/1.07 var(--disp); letter-spacing: -1px }
+  h1 em, .nk { font-style: italic; background: var(--neonink); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .08em }
+  .src { left: 120px; right: 120px; bottom: 50px; font: italic 400 17px var(--text); color: var(--ink2) }
+  .caps { font: 700 19px var(--text); letter-spacing: 5px; text-transform: uppercase }
+  .num { font-family: var(--disp); font-weight: 800; letter-spacing: -2px; line-height: 1 }
+  .redc { color: var(--red) }
+  .neon { font-family: var(--sans); color: var(--lite); background: var(--night); border-radius: 18px; border: 1.5px solid rgba(123,92,255,.75);
+    box-shadow: 0 0 0 1px rgba(44,245,224,.25), 0 16px 44px rgba(50,20,150,.35), 0 0 50px rgba(123,92,255,.28) }
+  .neon .g { background: linear-gradient(92deg, var(--cyan), var(--vio) 55%, var(--mag)); -webkit-background-clip: text; background-clip: text; color: transparent }
+  .neon .l { color: var(--lime) } .neon .r { color: var(--nred) } .neon .c { color: var(--cyan) } .neon small { color: var(--dim) }
+  .card { border: 1.5px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 5px; background: rgba(255,255,255,.22) }
+  .stamp { display: inline-block; font: 800 21px var(--text); letter-spacing: 4px; color: var(--red); border: 3px double var(--red); padding: 7px 16px; border-radius: 6px; transform: rotate(var(--a, -3deg)); opacity: .9 }
+
+  /* The temple of gatekeepers: roof, four columns, base, and the coin on top */
+  .temple { width: 1045px; height: 742px; transform-origin: 0 0 }
+  .temple img { position: absolute }
+  .temple .roof { left: 0; top: 0; width: 1045px } .temple .base { left: 0; top: 665px; width: 1045px }
+  .temple .coin { left: 392px; top: -216px; width: 260px; z-index: 2; filter: drop-shadow(0 0 34px rgba(123,92,255,.6)) drop-shadow(0 0 80px rgba(255,61,203,.35)); animation: bob 5s ease-in-out infinite }
+  @keyframes bob { 50% { transform: translateY(-10px) rotate(-2deg) } }
+  .grp { position: absolute; top: 268px; width: 140px; height: 397px; transition: transform 1.1s cubic-bezier(.5,0,.75,.35), opacity .8s ease .2s }
+  .grp .tc { left: 0; top: 0; width: 140px } .grp .man { bottom: -6px; height: 262px; left: 50%; transform: translateX(-50%) }
+  .g1 { left: 87px } .g2 { left: 332px } .g3 { left: 574px } .g4 { left: 818px }
+  .grp.gone { opacity: 0; transition-delay: calc(var(--d, 0) * 1s) }
+  .g1.gone, .g2.gone { transform: translate(-260px, 30px) rotate(-14deg) } .g3.gone, .g4.gone { transform: translate(260px, 30px) rotate(14deg) }
+  .static .grp.gone { opacity: .3; transform: none }
+  .static .coin { animation: none }
+
+  /* ---------- 1 · Cover ---------- */
+  .s1 .l { left: 130px; top: 84px; width: 1010px }
+  .s1 .k { position: static; font: 600 23px var(--text); letter-spacing: 7px; color: var(--red); text-transform: uppercase }
+  .mega { font: 800 196px/.95 var(--disp); letter-spacing: -6px; margin-top: 14px }
+  .s1 .tag { font: italic 400 40px/1.2 var(--text); margin-top: 20px; max-width: 880px } .s1 sup { color: var(--red); font-style: normal }
+  .stamps { display: flex; gap: 22px; margin-top: 30px }
+  .cta { display: flex; align-items: center; gap: 30px; margin-top: 34px }
+  .buy { font: 700 28px var(--sans); letter-spacing: 3px; color: var(--night); border: 0; border-radius: 14px; padding: 20px 50px;
+    background: linear-gradient(92deg, var(--cyan), var(--lime)); box-shadow: 0 0 0 5px var(--night), 0 0 40px rgba(44,245,224,.8); animation: pulse 1.8s ease-in-out infinite }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 5px var(--night), 0 0 70px rgba(44,245,224,1); transform: scale(1.03) } }
+  .static .buy { animation: none }
+  .cta .price { font: 600 25px var(--mono); color: var(--ink2) }
+  .fine { font: italic 400 20px/1.35 var(--text); color: var(--ink2); margin-top: 26px; max-width: 900px }
+  .golive { left: 130px; bottom: 48px; font: 700 24px var(--mono); letter-spacing: 3px; padding: 12px 22px; color: var(--lime) }
+  .s1 .temple { left: 1090px; top: 268px; transform: scale(.68) }
+
+  /* ---------- 2 · What is crypto ---------- */
+  .s2 .pic { left: 110px; top: 208px; width: 790px }
+  .s2 .entry { left: 262px; top: 452px; padding: 12px 22px; font: 600 23px var(--mono); text-align: center } .s2 .entry small { display: block; font: 500 16px var(--sans); margin-top: 2px }
+  .s2 .col { left: 980px; top: 226px; width: 820px }
+  .yr { display: grid; grid-template-columns: 170px 1fr; align-items: baseline; padding: 16px 0; border-top: 1.5px solid var(--rule) }
+  .yr .num { font-size: 62px } .yr p { font-size: 34px; line-height: 1.2 } .yr p b { font-family: var(--disp) } .yr p span { display: block; font-style: italic; color: var(--ink2) }
+  .s2 .punch { position: static; margin-top: 26px; padding: 24px 30px; font-size: 30px; line-height: 1.3 }
+
+  /* ---------- 3 · Why people buy ---------- */
+  .three { left: 120px; right: 120px; top: 196px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px }
+  .why { text-align: center; position: relative }
+  .why img { height: 250px; margin: 0 auto 6px }
+  .why .caps { color: var(--red) } .why h2 { font: 700 52px/1.1 var(--disp); margin: 2px 0 6px }
+  .why p { font-size: 29px; line-height: 1.25; max-width: 470px; margin: 0 auto }
+  .why .stat { margin-top: 14px; border-top: 1.5px solid var(--rule); padding-top: 10px; font-size: 24px; font-style: italic; color: var(--ink2) }
+  .why .stat b { font: 800 56px var(--disp); font-style: normal; color: var(--ink); letter-spacing: -2px; margin-right: 12px }
+  .why .lab { position: absolute; left: 50%; top: 196px; margin-left: 40px; font: italic 700 34px var(--disp); background: var(--paper); padding: 0 12px; transform: rotate(-4deg) }
+  .bridge { left: 120px; right: 120px; top: 738px; text-align: center; font-size: 37px }
+
+
+  /* ---------- Part 1 · why crypto exists ---------- */
+  .sb1 .pic { left: 104px; top: 222px; width: 840px }
+  .sb1 .col { left: 1000px; right: 120px; top: 206px }
+  .ev { display: grid; grid-template-columns: 200px 1fr; gap: 0 18px; padding: 14px 0; border-top: 1.5px solid var(--rule) }
+  .ev .d { font: 800 30px/1.15 var(--disp); } .ev .d small { display: block; font: 700 22px var(--disp); color: var(--red) }
+  .ev p { font-size: 31px; line-height: 1.22 } .ev q { display: block; font-style: italic; margin-top: 8px; quotes: none } .ev q b { font-style: normal }
+  .ev .neon { margin-top: 12px; padding: 16px 20px; font: 600 24px/1.35 var(--mono) }
+  .sb2 .three { top: 190px } .sb2 .why img { height: 286px } .sb2 .why .caps { font-size: 22px; margin-top: 4px } .sb2 .why p { font-size: 30px; max-width: 510px } .sb2 .why p b { font-family: var(--disp) }
+  .sb2 .why .neon { margin: 16px auto 0; padding: 14px 18px; font-size: 28px; font-weight: 600; max-width: 490px } .sb2 .why .neon small { display: block; font-size: 20px; font-weight: 400 }
+  /* ---------- Part 2 · why an ICO happens, and four examples ---------- */
+  .sw .pic { left: 104px; top: 204px; width: 750px }
+  .sw .capn { left: 104px; top: 772px; width: 750px; text-align: center; font: italic 400 26px var(--text); color: var(--red) }
+  .sw .col { left: 930px; right: 120px; top: 206px }
+  .side { border-top: 1.5px solid var(--rule); padding: 12px 0 16px } .side .caps { color: var(--red); font-size: 22px }
+  .side li { list-style: none; font-size: 30px; line-height: 1.2; padding: 7px 0 0 40px; position: relative }
+  .side li::before { content: '§'; position: absolute; left: 4px; top: 5px; font: 700 28px var(--disp); color: var(--ink2) }
+  .four { left: 120px; right: 120px; top: 190px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px }
+  .ex { text-align: center } .ex img { height: 232px; margin: 0 auto }
+  .ex h2 { font: 700 42px/1.1 var(--disp); margin-top: 4px } .ex .caps { color: var(--red); font-size: 17px; letter-spacing: 4px }
+  .ex p { font-size: 27px; line-height: 1.2; margin-top: 8px } .ex p.tk { font-style: italic; color: var(--ink2); border-top: 1.5px solid var(--rule); margin-top: 10px; padding-top: 8px }
+  .sx .bridge { top: 744px; font-size: 33px }
+  .gl { left: 120px; top: 708px; font-size: 16px; color: var(--ink2) }
+
+
+  /* ---------- Three kinds of token ---------- */
+  .sk .three { top: 188px } .sk .why img { height: 170px } .sk .why h2 { font-size: 46px; margin: 4px 0 6px } .sk .why p { font-size: 28px; max-width: 500px }
+  .sk .why .stat { font-size: 26px; margin-top: 12px; padding-top: 10px } .sk .bridge { top: 650px; font-size: 35px }
+  .sk .ripple { position: absolute; left: 120px; right: 120px; top: 598px; text-align: center; font-size: 27px; font-style: italic; color: var(--ink2) } .sk .ripple b { color: var(--ink); font-style: normal }
+  /* ---------- The real game: musical chairs ---------- */
+  .gbox { left: 120px; top: 196px; width: 1010px; height: 470px }
+  .gbox svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible } .gbox svg .fr { transform: none }
+  .gbox .chairs { position: absolute; left: 16px; top: -6px; width: 340px }
+  .ax { stroke: var(--ink); stroke-width: 1.5 }
+  .dr { fill: none; stroke: url(#gUp); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s ease }
+  .dr.on, .static .dr { stroke-dashoffset: 0 } .static .dr { transition: none } .dr.dn { stroke: var(--red) }
+  .pt circle { fill: var(--ink) } .pt.g circle { fill: #1c6b3a } .pt text { fill: var(--paper); font: 700 24px var(--disp); text-anchor: middle }
+  .pl { font: 800 28px var(--disp); fill: var(--ink); text-anchor: middle } .pl.v { fill: #6B4BFF; font-size: 32px; font-style: italic } .pl.r { fill: var(--red) } .pl.gr { fill: #1c6b3a; font-size: 22px; text-anchor: start }
+  .ph { font: 700 15px var(--text); letter-spacing: 3px; fill: var(--ink2); text-anchor: middle }
+  .rowsg { left: 1180px; right: 120px; top: 196px }
+  .rw { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 14px; border-top: 1.5px solid var(--rule); padding: 14px 0 16px; min-height: 142px }
+  .rw .caps { font-size: 23px; color: var(--red) } .rw span { grid-column: 1; font: italic 400 27px/1.15 var(--text) }
+  .rw .res { grid-column: 2; grid-row: 1 / span 2; font: 800 62px var(--disp); font-style: normal; letter-spacing: -2px; color: var(--red) } .rw .res.g { color: #1c6b3a }
+  .zero { left: 120px; top: 666px; width: 1700px; font-size: 31px }
+  .real { left: 120px; right: 120px; top: 712px; display: grid; grid-template-columns: 1fr 1fr 1.25fr; padding: 9px 8px }
+  .real div { padding: 0 20px; font-size: 21px; line-height: 1.25; white-space: nowrap; border-left: 1px solid var(--line) } .real div:first-child { border-left: 0 }
+  .real small { display: block; font: 600 13px var(--mono); letter-spacing: 3px } .real b { font: 700 28px var(--mono); margin-right: 8px; color: var(--lime) } .real b.r { color: var(--nred) }
+  .golive small { display: block; font: 500 19px var(--sans); letter-spacing: .5px; color: var(--lite); margin-top: 4px }
+  #rug .tally { font: 600 25px var(--mono); margin-top: 12px; color: var(--dim) } #rug .tally b { margin: 0 14px 0 6px }
+
+  /* ---------- 4 · What is an ICO ---------- */
+  .s4 .ipo { left: 120px; top: 300px; width: 830px } .s4 .ipo img { width: 830px }
+  .s4 .ipo p, .s4 .ico p.t { font-size: 31px; line-height: 1.22; margin-top: 10px } .s4 .caps { color: var(--red); margin-right: 12px; font-size: 27px; letter-spacing: 3px }
+  .s4 .ico { left: 1010px; top: 286px; width: 800px }
+  .s4 .ico img { position: absolute; left: 0; top: 0; height: 352px }
+  .s4 .ico .neon { position: absolute; left: 400px; top: 60px; width: 390px; padding: 22px 26px; font-size: 24px; line-height: 1.3 }
+  .s4 .ico .neon b { display: block; font: 700 64px/1 var(--mono); letter-spacing: -3px } .s4 .ico .neon span { display: block; font-size: 29px; font-weight: 700; margin: 2px 0 8px }
+  .s4 .ico p.t { position: absolute; left: 0; top: 352px; width: 800px }
+  .s4 .eth { left: 120px; right: 120px; top: 742px; text-align: center; font-size: 33px }
+
+  /* ---------- 5 · What is being sold ---------- */
+  .ptag { left: 120px; top: 68px; font: italic 400 30px var(--text); padding: 6px 0 6px 20px; border-left: 6px solid var(--red) } .ptag b { font-style: normal }
+  .s5 .eos { left: 120px; top: 136px; display: flex; gap: 26px; align-items: center; font-size: 31px; line-height: 1.2 } .s5 .eos .num { font-size: 150px }
+  .s5 .q { left: 120px; top: 318px; width: 1010px; padding: 30px 36px; font: 700 52px/1.16 var(--mono); letter-spacing: -1px }
+  .s5 .q small { display: block; font: 400 21px var(--sans); letter-spacing: 0; margin-top: 16px }
+  .meme { right: 130px; top: 78px; width: 540px; height: 540px; transform: rotate(2deg); box-shadow: 0 18px 44px rgba(60,40,20,.35) }
+  .meme img { width: 100%; height: 100%; display: block }
+  .meme p { position: absolute; left: 51.5%; width: 43%; height: 42%; display: grid; place-items: center; text-align: center; font: italic 700 26px/1.18 var(--disp) }
+  .meme p.t { top: 6% } .meme p.b { top: 52% }
+  .rights { left: 120px; right: 120px; top: 664px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 }
+  .rights div { padding: 6px 22px; font-size: 26px; line-height: 1.22; border-left: 1.5px solid var(--rule) } .rights div:first-child { border-left: 0; padding-left: 0 }
+  .rights b { display: block; font: 700 20px var(--text); letter-spacing: 4px; margin-bottom: 2px } .rights .ok { color: #1c6b3a }
+
+  /* ---------- 6 + 10 · gatekeepers ---------- */
+  .s6 .temple, .s10 .temple { left: 130px; top: 322px; transform: scale(.58) }
+  .labs { left: 130px; top: 760px; width: 606px; height: 24px } .labs span { position: absolute; width: 180px; margin-left: -90px; text-align: center; font: 700 15px var(--text); letter-spacing: 3px; transition: color .5s, opacity .5s }
+  .labs .gone { color: var(--red); text-decoration: line-through; opacity: .7 }
+  .hold { left: 238px; top: 566px; width: 390px; text-align: center; font: italic 400 30px var(--text); color: var(--red) }
+  .rows { left: 870px; right: 110px; top: 218px }
+  .gk { display: grid; grid-template-columns: 430px 1fr; gap: 26px; align-items: center; min-height: 128px; border-top: 1.5px solid var(--rule); padding: 8px 0 }
+  .gk .t { transition: opacity .6s } .gk .t b { display: block; font: 700 24px var(--text); letter-spacing: 5px } .gk .t span { font: italic 400 27px/1.15 var(--text); display: block; margin-top: 2px }
+  .gk.gone .t { opacity: .38; text-decoration: line-through; text-decoration-color: var(--red) } .static .gk.gone .t { opacity: .5 }
+  .gk .neon { padding: 14px 20px; font-size: 24px; line-height: 1.22; font-weight: 600 } .gk .neon small { display: block; font-size: 18px; font-weight: 400; margin-top: 3px }
+  .s10 .ncol { top: 268px; width: 116px; filter: drop-shadow(0 0 18px rgba(123,92,255,.7)) }
+  .s10 .miss { left: 584px; top: 276px; width: 120px; height: 380px; border: 4px dashed var(--red); border-radius: 8px; display: grid; place-items: center; font: 800 120px var(--disp); color: var(--red) }
+  .s10 .gk { min-height: 104px; grid-template-columns: 300px 1fr } .s10 .gk p { font-size: 27px; line-height: 1.2 } .s10 .gk.no p { color: var(--red); font-weight: 600 }
+  .s10 .rows { top: 206px }
+  .cohort { left: 870px; right: 110px; top: 636px; padding: 14px 24px; display: grid; grid-template-columns: 230px repeat(4, 1fr); gap: 16px; align-items: center }
+  .cohort h3 { font: 700 15px/1.35 var(--mono); letter-spacing: 2px; color: var(--dim) }
+  .cohort div b { display: block; font: 700 30px var(--mono); color: var(--nred) } .cohort div span { font: 600 16px var(--mono); letter-spacing: 2px; color: var(--dim) }
+  .cycle { left: 870px; right: 110px; top: 654px; font-size: 31px; line-height: 1.22; border-top: 1.5px solid var(--rule); padding-top: 16px }
+
+  /* ---------- 7 · Why people came ---------- */
+  .s7 .pic { left: 96px; top: 226px; width: 910px; -webkit-mask-image: linear-gradient(#000 78%, transparent), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(#000 78%, transparent), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect }
+  .s7 .col { left: 1050px; right: 120px; top: 206px }
+  .st { border-top: 1.5px solid var(--rule); padding: 12px 0 14px }
+  .st .caps { color: var(--red); letter-spacing: 4px; font-size: 18px }
+  .st .big { font: 800 112px/1 var(--disp); letter-spacing: -4px; display: inline-block } .st p { font-size: 27px; line-height: 1.22 } .st p i { color: var(--ink2) }
+  .st .row { display: flex; align-items: center; gap: 24px }
+  .bar { margin-top: 7px } .bar label { display: flex; justify-content: space-between; font-size: 24px } .bar label b { font-family: var(--disp) }
+  .bar i { display: block; height: 16px; width: 0; background: var(--ink); transition: width 1.5s var(--ease) } .bar .c { height: 20px; background: linear-gradient(90deg, #0A9FB4, #6B4BFF, #E0189F); box-shadow: 0 0 16px rgba(123,92,255,.6) }
+  .fr.on .bar i { width: var(--w); transition-delay: calc(var(--bd, 0) * 1s + .4s) } .static .bar i { width: var(--w); transition: none }
+
+  /* ---------- 8 · How it ended ---------- */
+  .s8 .n1 { left: 120px; top: 196px; width: 500px } .s8 .n2 { left: 640px; top: 196px; width: 500px }
+  .s8 .n1 .num, .s8 .n2 .num { font-size: 150px; display: block } .s8 .n1 p, .s8 .n2 p { font-size: 30px; line-height: 1.2; margin-top: 4px }
+  .s8 .ruin { left: 110px; top: 438px; width: 470px }
+  .s8 .med { left: 610px; top: 470px; width: 540px; font-size: 31px; line-height: 1.24 }
+  .giants { left: 120px; right: 120px; top: 740px; display: flex; gap: 14px; justify-content: space-between }
+  .giants span { font: 700 20px var(--text); letter-spacing: 1px; padding: 5px 11px; border: 2px solid var(--red); color: var(--red); border-radius: 5px }
+  .giants span.w { border-color: var(--ink); color: var(--ink) }
+  .browser { right: 120px; top: 206px; width: 590px; border-radius: 12px; overflow: hidden; background: var(--night); transform: rotate(1.5deg); box-shadow: 0 18px 44px rgba(60,40,20,.4) }
+  .browser .top { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 14px; font: 500 16px var(--mono); color: var(--dim) }
+  .browser .top u { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57 } .browser .top u + u { background: #febc2e } .browser .top u + u + u { background: #28c840 }
+  .browser .top span { margin-left: 10px; background: #1b1930; padding: 5px 14px; border-radius: 8px; flex: 1 }
+  .browser .pic { position: relative; background: #fff } .browser img { width: 100%; display: block }
+  .browser .cap { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 400 52px Anton, Impact, sans-serif; color: #fff; -webkit-text-stroke: 2.5px #000; letter-spacing: 1px }
+  .bnote { right: 120px; top: 610px; width: 590px; font-size: 26px; line-height: 1.25 }
+
+  /* ---------- Share vs token (bottom of slide 7) ---------- */
+  .sk .law { top: 712px } .sk .law img { height: 84px } .sk .law div { font-size: 30px }
+  .law { left: 250px; right: 250px; top: 668px; display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center }
+  .law div { display: flex; align-items: center; gap: 22px; font: 400 33px/1.15 var(--disp) } .law img { height: 118px } .law .coin { filter: drop-shadow(0 0 20px rgba(123,92,255,.6)) }
+
+  /* ---------- 11 · Takeaways and the rug ---------- */
+  .final { left: 290px; right: 290px; top: 104px; padding: 40px 80px 38px }
+  .final h2 { font: 700 50px var(--disp); text-align: center; border-bottom: 2px solid var(--ink); padding-bottom: 16px }
+  .final ol { list-style: none; margin-top: 34px }
+  .final li { display: grid; grid-template-columns: 96px 1fr; font-size: 46px; line-height: 1.15; margin-bottom: 30px; font-family: var(--disp); font-weight: 600 }
+  .final li i { font: italic 700 70px/.85 var(--disp); color: var(--red) } .final li small { display: block; font: italic 400 32px var(--text); color: var(--ink2); margin-top: 3px }
+  .final .two { margin-top: 10px; border-top: 2px solid var(--ink); padding-top: 22px; text-align: center; font-size: 40px } .final .two b { color: var(--red) }
+  #rug { position: absolute; inset: 0; z-index: 5; display: none; background: var(--night); font-family: var(--sans); color: var(--lite) }
+  .rug #rug { display: block; animation: glitch .5s steps(2) 3 }
+  @keyframes glitch { 0% { transform: translate(0) } 25% { transform: translate(-14px, 4px) skewX(2deg) } 50% { transform: translate(12px, -6px) } 75% { transform: translate(-6px, 2px) skewX(-2deg) } }
+  #rug .pic { position: absolute; left: 110px; top: 210px; width: 660px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 80px rgba(255,77,94,.5); background: #fff }
+  #rug .pic img { width: 100%; display: block } #rug .pic p { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 400 58px Anton, Impact, sans-serif; color: #fff; -webkit-text-stroke: 2.5px #000 }
+  #rug .txt { position: absolute; left: 850px; right: 110px; top: 150px }
+  #rug h2 { font-size: 84px; line-height: 1; color: var(--nred); letter-spacing: -2px }
+  #rug .wallet { font: 600 25px var(--mono); margin-top: 14px; color: var(--dim) } #rug .wallet b { color: var(--lime) }
+  #rug .reveal { margin-top: 26px; padding: 22px 26px; font-size: 28px; line-height: 1.32 } #rug .reveal b { color: var(--lime) } #rug .reveal .r { font-weight: 700 }
+  #rug .ty { margin-top: 26px; font-size: 54px; font-weight: 700 } #rug .ty small { display: block; font: 500 21px var(--mono); letter-spacing: 3px; color: var(--dim); margin-top: 8px }
+  .static #rug { animation: none }
+</style>
+</head>
+<body>
+<div id="stage">
+  <header id="hud">
+    <div class="brand"><img src="assets/art/coin.webp" alt=""><b>G11 COIN</b></div>
+    <div class="pill"><i></i><span id="pilltx">SALE OPENS SOON</span></div>
+    <div id="sec">Token sale</div>
+    <div class="kv"><small>RAISED</small><b id="raised">$0</b></div>
+    <div class="kv"><small>SALE ENDS IN</small><b id="clock">10:00</b><span id="pace"></span></div>
+  </header>
+
+  <div id="page">
+
+  <!-- 1 · Cover -->
+  <section class="slide s1" data-steps="1" data-sec="Token sale">
+    <div class="l">
+      <p class="k rv">Corporate Finance · Group 11 · Crypto ICO</p>
+      <h2 class="mega rv" style="--d:.15">G11 <span class="nk">Coin</span></h2>
+      <p class="tag rv" style="--d:.35">An initial coin offering for the future of decentralised corporate finance.<sup>*</sup></p>
+      <div class="stamps rv" style="--d:.5"><span class="stamp">NO PRODUCT</span><span class="stamp" style="--a:2deg">NO REVENUE</span><span class="stamp" style="--a:-1deg">NO RIGHTS</span></div>
+      <div class="cta rv" style="--d:.65"><button class="buy">BUY NOW</button><span class="price">1 G11 = $0.10</span></div>
+      <p class="fine rv" style="--d:.85">* Not an offer. No token exists. ICOs have been banned in mainland China since 4 September 2017. This is a class presentation about why.</p>
+    </div>
+    <div class="temple rv" style="--d:.3">
+      <img class="coin" src="assets/art/coin.webp" alt="G11 coin"><img class="roof eng" src="assets/art/roof.webp" alt="">
+      <div class="grp g1"><img class="tc eng" src="assets/art/col1.webp" alt=""></div><div class="grp g2"><img class="tc eng" src="assets/art/col2.webp" alt=""></div>
+      <div class="grp g3"><img class="tc eng" src="assets/art/col3.webp" alt=""></div><div class="grp g4"><img class="tc eng" src="assets/art/col4.webp" alt=""></div>
+      <img class="base eng" src="assets/art/base.webp" alt="">
+    </div>
+    <p class="golive neon fr" data-f="1">● SALE IS LIVE — 10:00 ON THE CLOCK<small>Front row: you are our insiders. You got in yesterday, at $0.01.</small></p>
+  </section>
+
+
+  <!-- 3 · What was wrong with banks -->
+  <section class="slide sb2" data-steps="1" data-sec="1 · Why crypto exists">
+    <p class="kick rv">Part 1 · Why crypto exists</p>
+    <h1 class="rv" style="--d:.1">Money that <em>needs no bank</em>.</h1>
+    <div class="three">
+      <div class="why rv" style="--d:.3"><img class="eng" src="assets/art/keys.webp" alt=""><p class="caps">Trust</p><p>The bank holds your money, and decides. <b>Cyprus, 2013:</b> 47.5% of large deposits at the biggest bank became bank shares.</p>
+        <p class="neon fr" data-f="1">Nobody holds it for you.<small>You hold the key yourself.</small></p></div>
+      <div class="why rv" style="--d:.5"><img class="eng" src="assets/art/coach.webp" alt=""><p class="caps">Speed and cost</p><p>Sending $200 abroad costs <b>about 6%</b>. Four in ten services need more than a business day.</p>
+        <p class="neon fr" data-f="1" style="--d:.3">Any hour, in minutes.<small>Fee: from cents to about $2.</small></p></div>
+      <div class="why rv" style="--d:.7"><img class="eng" src="assets/art/gates.webp" alt=""><p class="caps">Access</p><p><b>1.3 billion</b> adults have no account at all.</p>
+        <p class="neon fr" data-f="1" style="--d:.6">A phone is enough.<small>No branch, no paperwork.</small></p></div>
+    </div>
+    <p class="src">World Bank Global Findex 2025. FSB cross-border payments report, Nov 2026. Yale case study of the 2013 Cyprus bail-in.</p>
+  </section>
+
+  <!-- 3 · Why people buy it -->
+  <section class="slide s3" data-steps="4" data-sec="1 · What people do with it">
+    <p class="kick rv">What people do with it</p>
+    <h1 class="rv" style="--d:.1">Why does anyone <em>buy</em> it?</h1>
+    <div class="three">
+      <div class="why fr" data-f="1"><img class="eng" src="assets/art/pigeon.webp" alt=""><p class="caps">Reason 1</p><h2>Use it</h2><p>Digital dollars that move in minutes, any day, across any border.</p>
+        <p class="stat"><b>$278bn</b>in dollar stablecoins</p></div>
+      <div class="why fr" data-f="2"><img class="eng" src="assets/art/vault.webp" alt=""><p class="caps">Reason 2</p><h2>Store it</h2><p>“Digital gold”: only 21 million bitcoin will ever exist.</p>
+        <p class="stat"><b>$945bn</b>all bitcoin today</p></div>
+      <div class="why fr" data-f="3"><img class="eng" src="assets/art/stonks.webp" alt="Stonks meme, engraved"><span class="lab">stonks</span><p class="caps">Reason 3</p><h2>Bet on it</h2><p>It might go up.</p>
+        <p class="stat"><b class="redc">−63%</b>bitcoin since Oct 2025</p></div>
+    </div>
+    <p class="bridge fr" data-f="4">Keep reason 3 in mind. <b class="nk">An ICO sells almost nothing else.</b></p>
+    <p class="src">DefiLlama and CoinGecko, 7 Dec 2026. Bitcoin: $126,080 on 6 Oct 2025, $47,006 now.</p>
+  </section>
+
+  <!-- 4 · What is an ICO -->
+  <section class="slide s4" data-steps="1" data-sec="2 · What is an ICO">
+    <p class="kick rv">Part 2 · Initial Coin Offering</p>
+    <h1 class="rv" style="--d:.1">A start-up creates a token and sells it to <em>anyone, online</em>. Usually before the product exists.</h1>
+    <div class="ipo rv" style="--d:.4"><img class="eng" src="assets/art/procession.webp" alt="Bankers carrying a prospectus"><p><b class="caps">IPO</b><b>10–12 weeks</b> after filing, with banks, lawyers, auditors and the regulator.</p></div>
+    <div class="ico rv" style="--d:.6"><img class="eng" src="assets/art/rocket.webp" alt="">
+      <div class="neon"><b class="l">$35M</b><span>in under 30 seconds</span>Brave, 31 May 2017.<br><small>About 130 buyers.</small></div>
+      <p class="t"><b class="caps">ICO</b>A white paper, a website and a wallet address.</p></div>
+    <p class="eth fr" data-f="1">Think of crowdfunding, except that the voucher you receive <b class="nk">can be traded like a stock</b>.</p>
+    <p class="src">IPO timeline: Session 8–9 slides. Brave: Howell, Niessner &amp; Yermack (RFS 2020); Lyandres, Palazzo &amp; Rabetti (2022). Catalini &amp; Gans (2018).</p>
+  </section>
+
+
+  <!-- 7 · Why it happens -->
+  <section class="slide sw" data-steps="1" data-sec="2 · Why it happens">
+    <p class="kick rv">Why it happens</p>
+    <h1 class="rv" style="--d:.1">Why would anyone do this? <em>Both sides</em> had a reason.</h1>
+    <img class="pic eng rv" style="--d:.3" src="assets/art/fair.webp" alt="Selling tickets to a ride that is not built yet">
+    <p class="capn rv" style="--d:.5">Tickets to a ride that is not built yet. And the tickets can be resold.</p>
+    <div class="col">
+      <ul class="side rv" style="--d:.5"><p class="caps">The founders</p><li>Money before the product exists.</li><li>No venture capitalist, no equity given away.</li><li>Every buyer becomes a user and a promoter.</li></ul>
+      <ul class="side fr" data-f="1"><p class="caps">The buyers</p><li>Anyone can get in early, from anywhere.</li><li>You need the token to use the product. If the network grows, so does demand for the token.</li><li>You can sell within weeks, not years.</li></ul>
+    </div>
+    <p class="src" style="left:930px">Catalini &amp; Gans (2018). Li &amp; Mann (2025). Cong, Li &amp; Wang (2021).</p>
+  </section>
+
+  <!-- 8 · Four examples -->
+  <section class="slide sx" data-steps="1" data-sec="2 · Four examples">
+    <p class="kick rv">Real examples</p>
+    <h1 class="rv" style="--d:.1">Four ICOs, and <em>what they were building</em>.</h1>
+    <div class="four">
+      <div class="ex rv" style="--d:.3"><img class="eng" src="assets/art/engine.webp" alt=""><h2>Ethereum</h2><p class="caps">2014 · raised $18M</p><p>A shared computer. It runs programs that nobody can switch off.</p><p class="tk">Ether pays for every computation.</p></div>
+      <div class="ex rv" style="--d:.5"><img class="eng" src="assets/art/archive.webp" alt=""><h2>Filecoin</h2><p class="caps">2017 · raised $206M</p><p>An Airbnb for hard drives: rent out your spare disk space.</p><p class="tk">FIL pays whoever stores your files.</p></div>
+      <div class="ex rv" style="--d:.7"><img class="eng" src="assets/art/reader.webp" alt=""><h2>Brave</h2><p class="caps">2017 · raised $35M</p><p>A browser that blocks ads, and pays you for the ones you agree to see.</p><p class="tk">BAT is the money between advertisers and users.</p></div>
+      <div class="ex rv" style="--d:.9"><img class="eng" src="assets/art/telegraph.webp" alt=""><h2>Chainlink</h2><p class="caps">2017 · raised $32M</p><p>A news wire for blockchains: it delivers prices and other real-world data.</p><p class="tk">LINK pays whoever supplies the data.</p></div>
+    </div>
+    <p class="bridge fr" data-f="1">All four built what they promised. <b class="nk">Remember them.</b></p>
+    <p class="src">The Block. Filecoin (Sep 2017). Howell, Niessner &amp; Yermack (2020). VentureBeat (Sep 2017).</p>
+  </section>
+
+
+  <!-- Three kinds of token -->
+  <section class="slide sk" data-steps="2" data-sec="2 · What stands behind a token">
+    <p class="kick rv">Not all tokens are the same</p>
+    <h1 class="rv" style="--d:.1">What stands <em>behind</em> a token? Three different things.</h1>
+    <div class="three">
+      <div class="why rv" style="--d:.3"><img class="eng" src="assets/art/ticket.webp" alt=""><h2>A ticket</h2><p>You need it to use the product, like ether or Filecoin. Or it is a voucher for the product itself.</p>
+        <p class="stat">Worth something if people use the product.</p></div>
+      <div class="why rv" style="--d:.5"><img class="eng" src="assets/art/certificate.webp" alt=""><h2>A share in disguise</h2><p>It promises part of the profits. Then the law calls it a security, and it must be registered like a share.</p>
+        <p class="stat">About one ICO in five, and falling.</p></div>
+      <div class="why rv" style="--d:.7"><img class="eng" src="assets/art/doge.webp" alt=""><h2>A meme</h2><p>A name and a picture. Dogecoin began as a joke in 2013. TRUMP coin launched in 2025.</p>
+        <p class="stat">Worth something only while new buyers keep coming.</p></div>
+    </div>
+    <p class="ripple rv" style="--d:.9">The SEC sued <b>Ripple</b> over its XRP token. In 2023 a US court ruled: the <b>$728M</b> sold to institutions were securities.</p>
+    <p class="bridge fr" data-f="1">And G11 Coin? No product, no revenue, no rights. <b class="nk">We are selling you a meme.</b></p>
+    <div class="law fr" data-f="2"><div><img class="eng" src="assets/art/certificate.webp" alt=""><span>A share is a <b>legal claim</b> on cash flows.</span></div><div><img class="coin" src="assets/art/coin.webp" alt=""><span>A token is whatever <b class="nk">its issuer decides</b> it is.</span></div></div>
+    <p class="src">Fahlenbrach &amp; Frattaroli (2021). Howell, Niessner &amp; Yermack (2020). SEC v. Ripple Labs (S.D.N.Y., July 2023).</p>
+  </section>
+
+  <!-- What is being sold -->
+  <section class="slide s5" data-steps="2" data-sec="3 · What is being sold">
+    <p class="ptag rv">The question we asked of Anthropic’s prospectus: <b>what is being sold, and by whom?</b></p>
+    <div class="eos rv" style="--d:.3"><span class="num">$4.2B</span><span><b>EOS, 2017–18.</b> The largest ICO ever.<br>Sold every day for 342 days.</span></div>
+    <div class="q neon fr" data-f="1"><span class="l">“EOS TOKENS HAVE NO RIGHTS, USES OR ATTRIBUTES.”</span><small>EOS Token Purchase Agreement, 2017. Its own heading, in capitals.</small></div>
+    <div class="meme fr" data-f="1" style="--d:.5"><img src="assets/art/drake.webp" alt="Drake meme, engraved"><p class="t">A share: dividends, a vote, a claim on the assets</p><p class="b">A token with “no rights, uses or attributes”</p></div>
+    <div class="rights fr" data-f="2">
+      <div><b class="redc">✕ CASH FLOWS</b>No dividends, no residual claim.</div>
+      <div><b class="redc">✕ CONTROL</b>Buyers elect directors in 0% of ICOs.</div>
+      <div><b class="redc">✕ LEGAL CLAIM</b>Nothing stops the issuer keeping the cash.</div>
+      <div><b class="ok">✓ LIQUIDITY</b>Tradable within weeks, worldwide.</div>
+    </div>
+    <p class="src">Howell, Niessner &amp; Yermack (RFS 2020). Fahlenbrach &amp; Frattaroli (2021). SEC v. Block.one (2019).</p>
+  </section>
+
+  <!-- 6 · What was removed -->
+  <section class="slide s6" data-steps="3" data-sec="3 · What was removed">
+    <p class="kick rv">Message 1</p>
+    <h1 class="rv" style="--d:.1">An ICO is an IPO with the <em>expensive parts removed</em>.</h1>
+    <div class="temple rv" style="--d:.3">
+      <img class="coin" src="assets/art/coin.webp" alt=""><img class="roof eng" src="assets/art/roof.webp" alt="">
+      <div class="grp g1" data-out="2"><img class="tc eng" src="assets/art/col1.webp" alt=""><img class="man eng" src="assets/art/man1.webp" alt="Banker"></div>
+      <div class="grp g2" data-out="3"><img class="tc eng" src="assets/art/col2.webp" alt=""><img class="man eng" src="assets/art/man2.webp" alt="Auditor"></div>
+      <div class="grp g3" data-out="3" style="--d:.3"><img class="tc eng" src="assets/art/col3.webp" alt=""><img class="man eng" src="assets/art/man3.webp" alt="Judge"></div>
+      <div class="grp g4" data-out="1"><img class="tc eng" src="assets/art/col4.webp" alt=""><img class="man eng" src="assets/art/man4.webp" alt="Watchman"></div>
+      <img class="base eng" src="assets/art/base.webp" alt="">
+    </div>
+    <div class="labs rv" style="--d:.5"><span style="left:91px" data-out="2">UNDERWRITER</span><span style="left:233px" data-out="3">AUDITOR</span><span style="left:374px" data-out="3">REGULATOR</span><span style="left:515px" data-out="1">LOCK-UP</span></div>
+    <p class="hold fr" data-f="3" style="--d:1">Now held up by belief alone.</p>
+    <div class="rows rv" style="--d:.5">
+      <div class="gk" data-out="2"><div class="t"><b>UNDERWRITER</b><span>Checks the deal, prices it, puts its name on it. Fee: 7%.</span></div><p class="neon fr" data-f="2" style="--d:.5">Nobody certifies. <span class="l">Cost ≈ 0.</span><small>“Essentially zero”, say the academics.</small></p></div>
+      <div class="gk" data-out="3"><div class="t"><b>AUDITOR</b><span>Audited numbers in a prospectus.</span></div><p class="neon fr" data-f="3" style="--d:.5">A white paper.<small>Unaudited and voluntary.</small></p></div>
+      <div class="gk" data-out="3"><div class="t"><b>REGULATOR</b><span>Reviews the filing. A false statement is a legal liability.</span></div><p class="neon fr" data-f="3" style="--d:.8">No review, no liability.<small>Only 4% used an independent custodian.</small></p></div>
+      <div class="gk" data-out="1"><div class="t"><b>LOCK-UP</b><span>Insiders cannot sell for 180 days.</span></div><p class="neon fr" data-f="1" style="--d:.5">The team can sell on day one.<small>Vesting coded in only 22% of ICOs.</small></p></div>
+    </div>
+    <p class="src" style="left:870px; right:110px">7% spread: Chen &amp; Ritter (2000), Session 8–9. ICO terms: Howell, Niessner &amp; Yermack (2020); Fahlenbrach &amp; Frattaroli (2021).</p>
+  </section>
+
+  <!-- The real game: musical chairs -->
+  <section class="slide sg" data-steps="5" data-sec="3 · The real game">
+    <p class="kick rv">So what were the buyers really doing?</p>
+    <h1 class="rv" style="--d:.1">Most of them were playing <em>musical chairs</em>.</h1>
+    <div class="gbox rv" style="--d:.3">
+      <img class="eng chairs" src="assets/art/chairs.webp" alt="Musical chairs">
+      <svg viewBox="0 0 1010 470">
+        <defs><linearGradient id="gUp" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="700" y2="0"><stop offset="0" stop-color="#0A9FB4"/><stop offset=".55" stop-color="#6B4BFF"/><stop offset="1" stop-color="#E0189F"/></linearGradient></defs>
+        <line class="ax" x1="30" y1="446" x2="990" y2="446"/>
+        <path class="dr" data-f="1" pathLength="1" d="M40 410 L250 410"/>
+        <path class="dr" data-f="2" pathLength="1" d="M250 410 L290 300 L500 300 L560 90"/>
+        <path class="dr" data-f="3" pathLength="1" d="M560 90 L700 75"/>
+        <path class="dr dn" data-f="4" pathLength="1" d="M700 75 L770 425 L975 436"/>
+        <g class="pt fr" data-f="1"><circle cx="150" cy="410" r="22"/><text x="150" y="418">F</text></g><text class="pl fr" data-f="1" x="150" y="372">$0.01</text>
+        <g class="pt fr" data-f="2"><circle cx="395" cy="300" r="22"/><text x="395" y="308">M</text></g><text class="pl fr" data-f="2" x="395" y="262">$0.10</text>
+        <text class="pl v fr" data-f="2" x="470" y="190" style="--d:.8">+179%</text>
+        <g class="pt fr" data-f="3"><circle cx="622" cy="83" r="22"/><text x="622" y="91">B</text></g><text class="pl fr" data-f="3" x="622" y="46">$0.28</text>
+        <g class="pt g fr" data-f="3" style="--d:.7"><circle cx="700" cy="75" r="22"/><text x="700" y="83">F</text></g><text class="pl gr fr" data-f="3" x="732" y="70" style="--d:.7">the front row sells here</text>
+        <text class="pl r fr" data-f="4" x="900" y="405" style="--d:.6">$0.005</text>
+        <text class="ph" x="145" y="466">PRIVATE ROUND</text><text class="ph" x="395" y="466">PUBLIC SALE</text><text class="ph" x="630" y="466">TRADING</text><text class="ph" x="870" y="466">NO NEW BUYERS</text>
+      </svg>
+    </div>
+    <div class="rowsg">
+      <div class="rw fr" data-f="1"><b class="caps">Front row</b><span>our insiders, in at $0.01</span><i class="res g fr" data-f="3" style="--d:.9">×28</i></div>
+      <div class="rw fr" data-f="2"><b class="caps">Middle rows</b><span>the public sale, in at $0.10</span><i class="res fr" data-f="4" style="--d:.7">−95%</i></div>
+      <div class="rw fr" data-f="3"><b class="caps">Back rows</b><span>bought at $0.28, “because it is going up”</span><i class="res fr" data-f="4" style="--d:.9">−98%</i></div>
+    </div>
+    <p class="zero fr" data-f="4" style="--d:1.1">The front row’s profit <b>is</b> the back rows’ loss. The coin itself produced nothing.</p>
+    <div class="real neon fr" data-f="5"><div><small>REAL ICOs</small><b>+179%</b>sale to first trade, in 16 days</div><div><small>REAL ICOs</small><b>49%</b>of buyers sold within 90 days</div><div><small>TRUMP COIN, 2025</small><b>58 wallets</b>made $1.1bn. <b class="r">813,294</b>lost $2bn.</div></div>
+    <p class="src" style="bottom:40px">Benedetti &amp; Kostovetsky (2021). Fahlenbrach &amp; Frattaroli (2021). Chainalysis via The New York Times and CNBC (2025).</p>
+  </section>
+
+  <!-- 8 · How it ended -->
+  <section class="slide s8" data-steps="3" data-sec="3 · How it ended">
+    <p class="kick rv">Then</p>
+    <h1 class="rv" style="--d:.1">The missing columns <em>started to matter</em>.</h1>
+    <div class="n1 rv" style="--d:.4"><span class="num redc">78%</span><p>of 2017 ICOs were scams, <b>counted by number</b>.</p></div>
+    <div class="n2 fr" data-f="1"><span class="num">~10%</span><p><b>counted by money.</b> Most scams were tiny.</p></div>
+    <img class="ruin eng fr" data-f="2" src="assets/art/ruins.webp" alt="The temple in ruins">
+    <p class="med fr" data-f="2" style="--d:.2">The real projects lost too. The median token fell <b class="redc">31% to 69%</b> after listing, and <b class="redc">77%</b> were down after one year.</p>
+    <p class="gl caps fr" data-f="3">Our four, and four others: price today vs the ICO price</p>
+    <div class="giants fr" data-f="3"><span class="w">ETHEREUM ×4,700</span><span class="w">CHAINLINK ×69</span><span class="w">BRAVE ×1.7</span><span>FILECOIN −83%</span><span>TEZOS −48%</span><span>STATUS −87%</span><span>BANCOR −95%</span><span>EOS −97%</span></div>
+    <div class="browser rv" style="--d:.7"><div class="top"><u></u><u></u><u></u><span>savedroid.com · 18 April 2018</span></div><div class="pic"><img src="assets/art/gone.webp" alt="South Park banker, engraved"><p class="cap">AANND IT’S GONE</p></div></div>
+    <p class="bnote rv" style="--d:.9"><b>Savedroid raised about $50M.</b> One morning its website showed only this. The CEO had staged a fake exit, to show how easy a real one would be.</p>
+    <p class="src">Satis Group (2018) via CryptoSlate. Lyandres, Palazzo &amp; Rabetti (2022). Prices vs ICO price: CoinGecko, 7 Dec 2026. TechCrunch.</p>
+  </section>
+
+  <!-- 10 · Crypto rebuilds the IPO -->
+  <section class="slide s10" data-steps="4" data-sec="3 · The rebuild">
+    <p class="kick rv">2025–2026</p>
+    <h1 class="rv" style="--d:.1">So crypto is <em>rebuilding the temple</em>, column by column.</h1>
+    <div class="temple rv" style="--d:.3">
+      <img class="coin" src="assets/art/coin.webp" alt=""><img class="roof eng" src="assets/art/roof.webp" alt="">
+      <img class="ncol fr" data-f="1" style="left:99px" src="assets/art/neoncol.webp" alt=""><img class="ncol fr" data-f="1" style="left:344px; --d:.35" src="assets/art/neoncol.webp" alt="">
+      <div class="miss abs fr" data-f="2">?</div><img class="ncol fr" data-f="1" style="left:830px; --d:.7" src="assets/art/neoncol.webp" alt="">
+      <img class="base eng" src="assets/art/base.webp" alt="">
+    </div>
+    <div class="labs rv" style="--d:.5"><span style="left:91px">UNDERWRITER</span><span style="left:233px">AUDITOR</span><span style="left:374px" class="redc">REGULATOR</span><span style="left:515px">LOCK-UP</span></div>
+    <div class="rows">
+      <div class="gk fr" data-f="1"><div class="t"><b>UNDERWRITER</b></div><p>The exchange now picks the deals. Coinbase bought a sale platform for <b>$375M</b>.</p></div>
+      <div class="gk fr" data-f="1" style="--d:.35"><div class="t"><b>AUDITOR</b></div><p>Identity checks and required disclosure. The EU demands a white paper.</p></div>
+      <div class="gk no fr" data-f="2"><div class="t"><b class="redc">REGULATOR</b></div><p>Still missing: liability for what the issuer says, and any claim on cash flows.</p></div>
+      <div class="gk fr" data-f="1" style="--d:.7"><div class="t"><b>LOCK-UP</b></div><p><b>6 months</b> for issuers on Coinbase. Buyers who flip get less next time.</p></div>
+    </div>
+    <p class="cycle fr" data-f="3">And ICO waves do not follow IPO windows: 2026 is a <b>record year for US IPOs ($230bn)</b>, while token sales fell to a <b class="redc">multi-year low</b>.</p>
+    <p class="src" style="left:130px; right:auto; width:620px">The Block. Renaissance Capital, 6 Dec 2026. CryptoRank.</p>
+  </section>
+
+  <div id="rug">
+    <div class="pic"><img src="assets/art/gone.webp" alt=""><p>AANND IT’S GONE</p></div>
+    <div class="txt">
+      <h2>SALE ENDED.</h2>
+      <p class="wallet">TEAM WALLET <b>+$35,000,000</b> · YOUR RIGHTS: 0</p>
+      <p class="tally">FRONT ROW<b class="l">×28</b>MIDDLE ROWS<b class="r">−95%</b>BACK ROWS<b class="r">−98%</b></p>
+      <p class="reveal neon">The chart you watched for ten minutes was not random. It was the typical 2017 ICO: sale price, then <b>+179%</b> at the first trade, then a median fall of <span class="r">31–69%</span>, then where the big names are today: <span class="r">−85% to −99%</span>.</p>
+      <p class="ty">Thank you. Questions?<small>GROUP 11 · NO TOKENS WERE SOLD</small></p>
+    </div>
+  </div>
+
+  </div><!-- /page -->
+
+  <footer id="tape">
+    <svg id="chart" viewBox="0 0 1920 130" preserveAspectRatio="none">
+      <defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C6FF3D" stop-opacity=".5"/><stop offset="1" stop-color="#C6FF3D" stop-opacity="0"/></linearGradient>
+      <linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF4D5E" stop-opacity=".5"/><stop offset="1" stop-color="#FF4D5E" stop-opacity="0"/></linearGradient></defs>
+      <line id="cbase" x1="0" x2="1920" y1="0" y2="0"/><path id="carea"/><path id="cline"/><circle id="ctip" r="6"/>
+    </svg>
+    <div id="quote">G11 / USD<b id="qp">$0.100</b><em id="qc">SALE PRICE</em></div>
+  </footer>
+</div>
+
+<script>
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const stage = $('#stage'), slides = $$('.slide'), N = slides.length;
+  const params = new URLSearchParams(location.search), isStatic = params.has('static');
+  if (isStatic) document.body.classList.add('static');
+
+  function fit() { stage.style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; }
+  addEventListener('resize', fit); fit();
+
+  /* ---------- Price tape: one segment per slide, plus the rug ---------- */
+  // Level at the end of each slide, as a multiple of the sale price. Slides 1-9 are the sale (fixed price),
+  // slide 10 is the listing (+179%), then the median path down, then the rug.
+  const SALE = 9, LV = [1, 1, 1, 1, 1, 1, 1, 1, 1, 2.79, 1.35, .45, .05], PER = 32, TOP = 3.3;
+  let seed = 11; const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const PTS = []; let walk = 0;
+  LV.forEach((target, i) => { const prev = i ? LV[i - 1] : 1;
+    for (let j = 0; j < PER; j++) { const t = j / (PER - 1), m = Math.min(1, t / .4), e = 1 - Math.pow(1 - m, 3);
+      const base = prev + (target - prev) * e; walk = walk * .7 + (rnd() - .5) * .6;
+      PTS.push(Math.max(.02, base * (1 + walk * (i < SALE ? .012 : .11) * (j === PER - 1 ? 0 : 1)))); } });
+  const X = k => 30 + k / (PTS.length - 1) * 1860, Y = v => 122 - Math.min(v, TOP) / TOP * 104;
+  $('#cbase').setAttribute('y1', Y(1)); $('#cbase').setAttribute('y2', Y(1));
+  let prog = 0, progTo = 0;
+  function drawTape() {
+    const k = Math.max(1, Math.min(PTS.length - 1, Math.round(prog * PER) - 1));
+    let d = ''; for (let q = 0; q <= k; q++) d += (q ? 'L' : 'M') + X(q).toFixed(1) + ' ' + Y(PTS[q]).toFixed(1);
+    $('#cline').setAttribute('d', d); $('#carea').setAttribute('d', d + `L${X(k).toFixed(1)} 130L30 130Z`);
+    $('#ctip').setAttribute('cx', X(k)); $('#ctip').setAttribute('cy', Y(PTS[k]));
+    const v = PTS[k], listed = k >= SALE * PER;
+    $('#qp').textContent = '$' + (v * .1).toFixed(3);
+    $('#qc').textContent = listed ? (v >= 1 ? '▲ +' : '▼ ') + Math.round((v - 1) * 100) + '% VS SALE PRICE' : 'SALE PRICE';
+    $('#tape').classList.toggle('down', listed && v < 1);
+  }
+  function tapeTo(p) { progTo = p; if (isStatic) { prog = p; drawTape(); return; }
+    (function f() { prog += (progTo - prog) * .07; if (Math.abs(progTo - prog) < .004) prog = progTo; drawTape(); if (prog !== progTo) requestAnimationFrame(f); })(); }
+
+  /* ---------- Raised counter and the clock ---------- */
+  const RAISED = [0, .9, 2.2, 4.1, 6.5, 9.8, 13.6, 17.9, 22.6, 28.4, 31.5, 35];
+  let raised = 0, raisedTo = 0, live = false, t0 = null;
+  function raiseTo(v) { raisedTo = v; if (isStatic) { raised = v; paintRaised(); return; }
+    (function f() { raised += (raisedTo - raised) * .08; if (Math.abs(raisedTo - raised) < .02) raised = raisedTo; paintRaised(); if (raised !== raisedTo) requestAnimationFrame(f); })(); }
+  const paintRaised = () => $('#raised').textContent = raised ? '$' + Math.round(raised * 1e6).toLocaleString('en-US') : '$0';
+  const TOTAL = 600, CUM = [20, 70, 110, 155, 200, 250, 300, 340, 395, 465, 525, 600];   // planned clock time at the end of each slide
+  const fmt = s => `${String(Math.floor(Math.abs(s) / 60)).padStart(2, '0')}:${String(Math.floor(Math.abs(s)) % 60).padStart(2, '0')}`;
+  function goLive() { if (live) return; live = true; t0 = Date.now(); document.body.classList.add('live'); $('#pilltx').textContent = 'TOKEN SALE LIVE'; }
+  setInterval(() => { if (!live || document.body.classList.contains('rug')) return;
+    const left = TOTAL - (Date.now() - t0) / 1000, c = $('#clock');
+    c.textContent = (left < 0 ? '+' : '') + fmt(left); c.classList.toggle('warn', left < 30 && left >= 0); c.classList.toggle('over', left < 0); }, 250);
+
+  /* ---------- Navigation: slides and steps inside a slide ---------- */
+  let cur = -1, step = 0, busy = false;
+  const stepsOf = n => +slides[n].dataset.steps || 0;
+  function applyStep() {
+    const s = slides[cur];
+    s.querySelectorAll('[data-f]').forEach(el => el.classList.toggle('on', isStatic || +el.dataset.f <= step));
+    s.querySelectorAll('[data-out]').forEach(el => el.classList.toggle('gone', isStatic || +el.dataset.out <= step));
+    s.querySelectorAll('.cnt').forEach(el => { const host = el.closest('[data-f]'); if ((!host || host.classList.contains('on')) && !el._done) count(el); });
+    if (cur === 0 && step >= 1) goLive();
+    const rug = cur === N - 1 && step >= stepsOf(cur) && (!isStatic || params.has('rug'));
+    document.body.classList.toggle('rug', rug);
+    if (rug) { $('#pilltx').textContent = 'SALE ENDED'; raiseTo(0); tapeTo(N + 1); }
+    else { if (live) $('#pilltx').textContent = 'TOKEN SALE LIVE'; raiseTo(live || isStatic ? RAISED[cur] : 0); tapeTo(cur + 1); }
+    $('#pace').textContent = 'LEAVE AT ' + fmt(TOTAL - CUM[cur]);
+    history.replaceState(null, '', location.pathname + location.search + '#' + (cur + 1));
+  }
+  function count(el) { el._done = true; if (isStatic) return; const to = +el.dataset.to, t = performance.now();
+    (function f(now) { const p = Math.min(1, (now - t) / 1600), e = 1 - Math.pow(1 - p, 4); el.textContent = Math.round(to * e).toLocaleString('en-US'); if (p < 1) requestAnimationFrame(f); })(t); }
+  function show(n, atEnd) {
+    n = Math.max(0, Math.min(N - 1, n)); if (n === cur || busy) return;
+    const prev = slides[cur], next = slides[n];
+    cur = n; step = atEnd ? stepsOf(n) : 0;
+    $('#sec').textContent = next.dataset.sec;
+    next.querySelectorAll('.cnt').forEach(el => el._done = false);
+    next.classList.add('on'); next.getBoundingClientRect(); next.classList.add('show');
+    if (prev) { prev.classList.remove('show'); prev.classList.add('leave'); busy = !isStatic;
+      setTimeout(() => { prev.classList.remove('on', 'leave'); busy = false; }, isStatic ? 0 : 450); }
+    applyStep();
+  }
+  const fwd = () => { if (step < stepsOf(cur)) { step++; applyStep(); } else show(cur + 1); };
+  const back = () => { if (step > 0) { step--; applyStep(); } else show(cur - 1, true); };
+
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1, isStatic);
+  if (params.has('step')) { step = Math.min(stepsOf(cur), +params.get('step')); applyStep(); }   // test hook: open a slide at a given step
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); fwd(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); back(); }
+    else if (e.key === 'Home') show(0); else if (e.key === 'End') show(N - 1);
+    else if (e.code === 'KeyF') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    else if (e.code === 'KeyR') { t0 = Date.now(); live = true; document.body.classList.add('live'); }   // restart the clock
+    else if (e.code === 'KeyP') document.body.classList.toggle('pace');                                   // show the planned clock time
+  });
+  addEventListener('click', fwd);
+</script>
+</body>
+</html>

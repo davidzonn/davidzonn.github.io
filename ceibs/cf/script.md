@@ -1,6 +1,6 @@
-# Speaker script — G11 Coin (draft 4, 13 slides, 2026-12-08)
+# Speaker script — G11 Coin (draft 4, 12 slides, 2026-12-08)
 
-About 1,340 spoken words: about 8.9 minutes at a fast pace (150 words a minute). `[click]` = press Right once. Press P during a rehearsal to see on screen when to leave each slide.
+About 1,320 spoken words: about 8.8 minutes at a fast pace (150 words a minute). `[click]` = press Right once. Press P during a rehearsal to see on screen when to leave each slide.
 
 ## Part 1 · What crypto is and why it exists
 
@@ -28,11 +28,11 @@ Why would anyone do this? Picture a fair. The big wheel is not built yet, but th
 
 ### 6 · Four examples
 
-Let me show you four real ones. Ethereum, 2014: a shared computer that runs programs nobody can switch off. Its coin, ether, pays for every computation. Filecoin: an Airbnb for hard drives. You rent out your spare disk space and get paid in its token. Brave: a browser that blocks ads and pays you for the ads you agree to see. And Chainlink: a news wire that brings real-world data, like prices, onto the blockchain. [click] All four actually built what they promised. Remember them. We will check on their buyers in a few minutes.
+Let me show you four real ones. Ethereum, 2014: a shared computer that runs programs nobody can switch off. Its coin, ether, pays for every computation. Filecoin: an Airbnb for hard drives. You rent out your spare disk space and get paid in its token. Brave: a browser that blocks ads and pays you for the ads you agree to see. And Chainlink: a news wire that brings real-world data, like prices, onto the blockchain. [click] All four actually built what they promised. Remember them. Not every big sale got that far: in 2018 Telegram raised 1.7 billion dollars for its TON token. In 2020 the SEC stopped it, and Telegram had to give 1.2 billion back to its investors.
 
 ### 7 · What stands behind a token
 
-But not every token is like these four. What stands behind a token? Three different things. A ticket: you need it to use the product, or it is a voucher for the product itself. A share in disguise: it promises a part of the profits. Then the law treats it as a security, and it must be registered like a share, so these are rare. And a meme: a name and a picture, like Dogecoin or TRUMP coin. It is worth something only while new buyers keep coming. [click] And G11 Coin? No product, no revenue, no rights. We are selling you a meme.
+But not every token is like these four. What stands behind a token? Three different things. A ticket: you need it to use the product, or it is a voucher for the product itself. A share in disguise: it promises a part of the profits. Then the law treats it as a security, and it must be registered like a share, so these are rare. And a meme: a name and a picture, like Dogecoin or TRUMP coin. It is worth something only while new buyers keep coming. And the line between ticket and share is fought in court: the SEC sued Ripple over its XRP token, and in 2023 a US judge ruled that the 728 million dollars it sold to institutions were securities. [click] And G11 Coin? No product, no revenue, no rights. We are selling you a meme. [click] Remember the difference: a share is a legal claim on cash flows. A token is whatever its issuer decides it is.
 
 ## Part 3 · What went wrong, and what it teaches
 
@@ -52,10 +52,6 @@ So what were the buyers really doing? Most of them were playing musical chairs. 
 
 Then the missing columns started to matter. You may have heard that 78 percent of ICOs were scams. True, if you count projects. [click] Count money, and it is about 10 percent. Most scams were tiny. The real story is not fraud. [click] The real projects lost too: the typical token fell 31 to 69 percent after listing. [click] Now our four. Ethereum and Chainlink: big wins. Brave: up 70 percent in nine years, far behind simply holding ether. Filecoin: minus 83, with a working product. And EOS, the biggest of all: minus 97. My favourite is Savedroid. It raised about 50 million, and one morning its website showed only this picture. The CEO had faked his own exit, to show how easy a real one would be.
 
-### 12 · A token is not a share
-
-Our second message: a token is not a share. You can be right about the company and still lose. [click] Brave won: 100 million people use the browser. But the token earned a quarter of what you would have made by just holding ether. The value went to the company's shareholders. [click] And EOS: the token is down 97 percent, but its founder later built an exchange called Bullish and raised 1.1 billion dollars for it. How? With an IPO, on the New York Stock Exchange. [click] A share is a legal claim on cash flows. A token is whatever its issuer decides it is.
-
-### 13 · The rebuild
+### 12 · The rebuild
 
 So what is crypto doing today? Rebuilding the temple. [click] Exchanges like Coinbase now choose which tokens to sell, check the buyers, and lock up the issuer for six months. [click] One column is still missing: nobody is liable for what the issuer says, and the token is still no claim on cash flows. [click] And one last fact: ICO waves follow crypto prices, not IPO windows. This year is a record for US IPOs, and the worst in years for token sales. [click] And our sale has ended. Front row, well played. Back rows, we are sorry. The team thanks you all for your thirty-five million dollars. The chart at the bottom of the screen was the real path of a typical 2017 ICO. Thank you. Questions?
