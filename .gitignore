@@ -1,1 +1,9 @@
 source/
+.DS_Store
+
+# CEIBS CF: source/draft files not served by the presentation
+ceibs/cf/assets/art/src/
+ceibs/cf/assets/style-explore/
+ceibs/cf/assets/art/prompts.md
+ceibs/cf/assets/memes/
+ceibs/cf/script.md
