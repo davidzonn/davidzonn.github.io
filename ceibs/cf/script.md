@@ -1,6 +1,6 @@
 # Speaker script — G11 Coin (draft 4, 12 slides, 2026-12-08)
 
-About 1,320 spoken words: about 8.8 minutes at a fast pace (150 words a minute). `[click]` = press Right once. Press P during a rehearsal to see on screen when to leave each slide.
+About 1,370 spoken words: about 9.1 minutes at a fast pace (150 words a minute). `[click]` = press Right once. Press P during a rehearsal to see on screen when to leave each slide.
 
 ## Part 1 · What crypto is and why it exists
 
@@ -50,7 +50,7 @@ So what were the buyers really doing? Most of them were playing musical chairs. 
 
 ### 11 · How it ended
 
-Then the missing columns started to matter. You may have heard that 78 percent of ICOs were scams. True, if you count projects. [click] Count money, and it is about 10 percent. Most scams were tiny. The real story is not fraud. [click] The real projects lost too: the typical token fell 31 to 69 percent after listing. [click] Now our four. Ethereum and Chainlink: big wins. Brave: up 70 percent in nine years, far behind simply holding ether. Filecoin: minus 83, with a working product. And EOS, the biggest of all: minus 97. My favourite is Savedroid. It raised about 50 million, and one morning its website showed only this picture. The CEO had faked his own exit, to show how easy a real one would be.
+Then the missing columns started to matter. You may have heard that 78 percent of ICOs were scams. True, if you count projects. [click] Count money, and it is about 10 percent. Most scams were tiny. The real story is not fraud. [click] The real projects lost too: the typical token fell 31 to 69 percent after listing. China saw this early: on 4 September 2017, months before the crash, seven regulators led by the People's Bank of China banned ICOs as illegal fundraising and ordered the money returned. Chinese buyers were out of the game before the music stopped. [click] Now our four. Ethereum and Chainlink: big wins. Brave: up 70 percent in nine years, far behind simply holding ether. Filecoin: minus 83, with a working product. And EOS, the biggest of all: minus 97. My favourite is Savedroid. It raised about 50 million, and one morning its website showed only this picture. The CEO had faked his own exit, to show how easy a real one would be.
 
 ### 12 · The rebuild
 
