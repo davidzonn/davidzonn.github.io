@@ -1,6 +1,6 @@
-# Speaker script — G11 Coin (draft 4, 12 slides, 2026-12-08)
+# Speaker script — G11 Coin (draft 5, 13 slides + the sale-ended screen, 2026-12-10)
 
-About 1,370 spoken words: about 9.1 minutes at a fast pace (150 words a minute). `[click]` = press Right once. Press P during a rehearsal to see on screen when to leave each slide.
+About 1,580 spoken words: about 10.5 minutes at a fast pace (150 words a minute). `[click]` = press Right once. Press P during a rehearsal to see on screen when to leave each slide.
 
 ## Part 1 · What crypto is and why it exists
 
@@ -32,7 +32,7 @@ Let me show you four real ones. Ethereum, 2014: a shared computer that runs prog
 
 ### 7 · What stands behind a token
 
-But not every token is like these four. What stands behind a token? Three different things. A ticket: you need it to use the product, or it is a voucher for the product itself. A share in disguise: it promises a part of the profits. Then the law treats it as a security, and it must be registered like a share, so these are rare. And a meme: a name and a picture, like Dogecoin or TRUMP coin. It is worth something only while new buyers keep coming. And the line between ticket and share is fought in court: the SEC sued Ripple over its XRP token, and in 2023 a US judge ruled that the 728 million dollars it sold to institutions were securities. And Telegram: in 2018 it raised 1.7 billion dollars for its Gram token, meant for its own blockchain, TON. Just before launch the SEC stopped it, and Telegram had to give 1.2 billion back to its investors. [click] And G11 Coin? No product, no revenue, no rights. We are selling you a meme. [click] Remember the difference: a share is a legal claim on cash flows. A token is whatever its issuer decides it is.
+But not every token is like these four. What stands behind a token? Three different things. A ticket: you need it to use the product, or it is a voucher for the product itself. A share in disguise: it promises a part of the profits. Then the law treats it as a security, and it must be registered like a share, so these are rare. And a meme: a name and a picture, like Dogecoin or TRUMP coin. It is worth something only while new buyers keep coming. And the line between ticket and share is fought in court: the SEC sued Ripple over its XRP token, and in 2023 a US judge ruled that the 728 million dollars it sold to institutions were securities. And Telegram: in 2018 it raised 1.7 billion dollars for its Gram token, meant for its own blockchain, TON. Just before launch the SEC stopped it, and Telegram had to give 1.2 billion back to its investors. And China decided not to draw that line at all: it banned ICOs altogether in 2017. [click] And G11 Coin? No product, no revenue, no rights. We are selling you a meme. [click] Remember the difference: a share is a legal claim on cash flows. A token is whatever its issuer decides it is.
 
 ## Part 3 · What went wrong, and what it teaches
 
@@ -50,8 +50,16 @@ So what were the buyers really doing? Most of them were playing musical chairs. 
 
 ### 11 · How it ended
 
-Then the missing columns started to matter. You may have heard that 78 percent of ICOs were scams. True, if you count projects. [click] Count money, and it is about 10 percent. Most scams were tiny. The real story is not fraud. [click] The real projects lost too: the typical token fell 31 to 69 percent after listing. China saw this early: on 4 September 2017, months before the crash, seven regulators led by the People's Bank of China banned ICOs as illegal fundraising and ordered the money returned. Chinese buyers were out of the game before the music stopped. [click] Now our four. Ethereum and Chainlink: big wins. Brave: up 70 percent in nine years, far behind simply holding ether. Filecoin: minus 83, with a working product. And EOS, the biggest of all: minus 97. My favourite is Savedroid. It raised about 50 million, and one morning its website showed only this picture. The CEO had faked his own exit, to show how easy a real one would be.
+Then the missing columns started to matter. You may have heard that 78 percent of ICOs were scams. True, if you count projects. [click] Count money, and it is about 10 percent. Most scams were tiny. The real story is not fraud. [click] The real projects lost too: the typical token fell 31 to 69 percent after listing. China saw this early: on 4 September 2017, seven regulators led by the People's Bank of China banned ICOs as illegal fundraising and ordered the money returned. Four months later the music stopped: from its peak in January 2018, the whole crypto market lost 84 percent in a year. Chinese buyers were already out of the game. [click] Now our four. Ethereum and Chainlink: big wins. Brave: up 70 percent in nine years, far behind simply holding ether. Filecoin: minus 83, with a working product. And EOS, the biggest of all: minus 97. And my favourite, Savedroid. It raised about 50 million dollars, and one morning its website showed only this picture.
 
-### 12 · The rebuild
+### 12 · Who kept the money?
 
-So what is crypto doing today? Rebuilding the temple. [click] Exchanges like Coinbase now choose which tokens to sell, check the buyers, and lock up the issuer for six months. [click] One column is still missing: nobody is liable for what the issuer says, and the token is still no claim on cash flows. [click] And one last fact: ICO waves follow crypto prices, not IPO windows. This year is a record for US IPOs, and the worst in years for token sales. [click] And our sale has ended. Front row, well played. Back rows, we are sorry. The team thanks you all for your thirty-five million dollars. The chart at the bottom of the screen was the real path of a typical 2017 ICO. Thank you. Questions?
+So the music stopped for the buyers. Who kept the money? Back to Savedroid. That same day its CEO tweeted this photo, a beer on a beach in Egypt: "Thanks guys! Over and out." The next day he came back and said it was only a PR stunt, to warn people about ICO scams. The prosecutor in Frankfurt looked into it. The token today: down 99 percent from its ICO price. [click] EOS: 4.2 billion dollars from token buyers. The same company later put 164,000 bitcoin into its own exchange, Bullish. And in 2025 Bullish went public with a real IPO on the New York Stock Exchange: 1.1 billion dollars. For itself, the issuer chose shares. EOS buyers: minus 97. [click] And TRUMP coin. The name on the coin? I think you can guess. His company reported 636 million dollars in licensing royalties for 2025 alone, and the creators kept 80 percent of the coins. Buyers at the top paid 74 dollars. By this summer it was down to 1 dollar 68. [click] When the music stops, the people who started it still have their chairs.
+
+### 13 · The rebuild
+
+So what is crypto doing today? Rebuilding the temple. [click] Exchanges like Coinbase now choose which tokens to sell, check the buyers, and lock up the issuer for six months. [click] One column is still missing: nobody is liable for what the issuer says, and the token is still no claim on cash flows. [click] And one last fact: ICO waves follow crypto prices, not IPO windows. This year is a record for US IPOs, and the worst in years for token sales. [click]
+
+### 14 · Sale ended
+
+And our sale has ended. Front row, well played. Back rows, we are sorry. The team thanks you all for your thirty-five million dollars. The chart at the bottom of the screen was the real path of a typical 2017 ICO. So, last question: would you buy G11 now? Thank you.
