@@ -161,9 +161,9 @@
 
 
   /* ---------- Three kinds of token ---------- */
-  .sk .three { top: 188px } .sk .why img { height: 118px } .sk .why h2 { font-size: 46px; margin: 4px 0 6px } .sk .why p { font-size: 28px; max-width: 500px }
+  .sk .three { top: 188px } .sk .why img { height: 150px } .sk .why h2 { font-size: 46px; margin: 4px 0 6px } .sk .why p { font-size: 28px; max-width: 500px }
   .sk .why .stat { font-size: 26px; margin-top: 12px; padding-top: 10px } .sk .bridge { top: 652px; font-size: 35px }
-  .sk .ripple { position: absolute; left: 120px; right: 120px; top: 540px; text-align: center; font-size: 25px; line-height: 1.3; font-style: italic; color: var(--ink2) } .sk .ripple b { color: var(--ink); font-style: normal }
+  .sk .ripple { position: absolute; left: 120px; right: 120px; top: 572px; text-align: center; font-size: 25px; line-height: 1.3; font-style: italic; color: var(--ink2) } .sk .ripple b { color: var(--ink); font-style: normal }
   /* ---------- The real game: musical chairs ---------- */
   .gbox { left: 120px; top: 196px; width: 1010px; height: 470px }
   .gbox svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible } .gbox svg .fr { transform: none }
@@ -179,7 +179,7 @@
   .rw .caps { font-size: 23px; color: var(--red) } .rw span { grid-column: 1; font: italic 400 27px/1.15 var(--text) }
   .rw .res { grid-column: 2; grid-row: 1 / span 2; font: 800 62px var(--disp); font-style: normal; letter-spacing: -2px; color: var(--red) } .rw .res.g { color: #1c6b3a }
   .zero { left: 120px; top: 666px; width: 1700px; font-size: 31px }
-  .real { left: 120px; right: 120px; top: 712px; display: grid; grid-template-columns: 1fr 1fr 1.25fr; padding: 9px 8px }
+  .real { left: 120px; right: 120px; top: 712px; display: grid; grid-template-columns: .9fr .9fr 1.45fr; padding: 9px 8px; align-items: center } .real .tr b { font-size: 24px } .real div.tr { white-space: normal; line-height: 1.3 }
   .real div { padding: 0 20px; font-size: 21px; line-height: 1.25; white-space: nowrap; border-left: 1px solid var(--line) } .real div:first-child { border-left: 0 }
   .real small { display: block; font: 600 13px var(--mono); letter-spacing: 3px } .real b { font: 700 28px var(--mono); margin-right: 8px; color: var(--lime) } .real b.r { color: var(--nred) }
   .golive small { display: block; font: 500 19px var(--sans); letter-spacing: .5px; color: var(--lite); margin-top: 4px }
@@ -199,6 +199,7 @@
   .ptag { left: 120px; top: 68px; font: italic 400 30px var(--text); padding: 6px 0 6px 20px; border-left: 6px solid var(--red) } .ptag b { font-style: normal }
   .s5 .eos { left: 120px; top: 136px; display: flex; gap: 26px; align-items: center; font-size: 31px; line-height: 1.2 } .s5 .eos .num { font-size: 150px }
   .s5 .q { left: 120px; top: 318px; width: 1010px; padding: 30px 36px; font: 700 52px/1.16 var(--mono); letter-spacing: -1px }
+  .s5 .bull { left: 120px; top: 566px; width: 1010px; font-size: 24px; line-height: 1.25; padding-left: 16px; border-left: 4px solid var(--red) } .s5 .bull b { color: var(--red) }
   .s5 .q small { display: block; font: 400 21px var(--sans); letter-spacing: 0; margin-top: 16px }
   .meme { right: 130px; top: 78px; width: 540px; height: 540px; transform: rotate(2deg); box-shadow: 0 18px 44px rgba(60,40,20,.35) }
   .meme img { width: 100%; height: 100%; display: block }
@@ -244,20 +245,6 @@
   .s8 .ruin { left: 110px; top: 438px; width: 470px }
   .s8 .med { left: 610px; top: 452px; width: 540px; font-size: 30px; line-height: 1.22 }
   .s8 .cn { left: 610px; top: 576px; width: 545px; font-size: 22px; line-height: 1.25; padding-left: 16px; border-left: 4px solid var(--red) } .s8 .cn b { color: var(--red) }
-  /* ---------- Who kept the money ---------- */
-  .keep { left: 120px; right: 120px; top: 196px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px }
-  .kp { position: relative; height: 520px; padding: 20px 26px; border: 1.5px solid var(--rule); border-radius: 10px; background: rgba(255,255,255,.28) }
-  .kp .caps { color: var(--red); font-size: 17px; letter-spacing: 4px; margin-bottom: 12px }
-  .kp p { font-size: 24px; line-height: 1.25 } .kp p + p { margin-top: 8px }
-  .kp .out { position: absolute; left: 26px; right: 26px; bottom: 18px; border-top: 1.5px solid var(--rule); padding-top: 8px; font-style: italic; font-size: 22px; color: var(--ink2) }
-  .kp .out b { font: 800 44px var(--disp); font-style: normal; color: var(--red); letter-spacing: -1px; margin-right: 12px; vertical-align: -4px }
-  .tw { display: flex; gap: 16px; align-items: center; background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 14px; box-shadow: 0 10px 28px rgba(60,40,20,.22) }
-  .tw img { width: 92px; height: 222px; object-fit: cover; border-radius: 8px; flex: none }
-  .tw q { font: 600 25px/1.28 var(--sans); color: #111; quotes: '“' '”' } .tw small { display: block; font: 400 15px/1.3 var(--mono); color: #6b6b6b; margin-top: 12px }
-  .flow { margin-bottom: 14px } .flow div { font: 700 27px/1.15 var(--disp) } .flow i { display: block; font: italic 400 19px var(--text); color: var(--ink2); margin: 5px 0 5px 4px }
-  .tcoin { width: 168px; height: 168px; margin: 4px auto 18px; border-radius: 50%; display: grid; place-items: center; font: 700 30px var(--sans); color: #fff8e1; letter-spacing: 1px;
-    background: radial-gradient(circle at 35% 30%, #ffe7a3, #d9a520 45%, #7d5a06); box-shadow: 0 0 34px rgba(217,165,32,.55), inset 0 0 0 7px rgba(255,255,255,.3), inset 0 0 0 9px rgba(125,90,6,.5); text-shadow: 0 2px 0 rgba(0,0,0,.35) }
-  .skeep .bridge { top: 738px; font-size: 34px }
   .giants { left: 120px; right: 120px; top: 740px; display: flex; gap: 14px; justify-content: space-between }
   .giants span { font: 700 20px var(--text); letter-spacing: 1px; padding: 5px 11px; border: 2px solid var(--red); color: var(--red); border-radius: 5px }
   .giants span.w { border-color: var(--ink); color: var(--ink) }
@@ -267,6 +254,9 @@
   .browser .top span { margin-left: 10px; background: #1b1930; padding: 5px 14px; border-radius: 8px; flex: 1 }
   .browser .pic { position: relative; background: #fff } .browser img { width: 100%; display: block }
   .browser .cap { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 400 52px Anton, Impact, sans-serif; color: #fff; -webkit-text-stroke: 2.5px #000; letter-spacing: 1px }
+  .tweet { right: 96px; top: 300px; width: 410px; display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.88); backdrop-filter: blur(2px); transform: rotate(3deg); box-shadow: 0 16px 40px rgba(0,0,0,.35); z-index: 2 }
+  .tweet.on { opacity: 1; transform: rotate(3deg) } .tweet img { width: 74px; height: 178px; object-fit: cover; border-radius: 8px; flex: none }
+  .tweet q { font: 600 23px/1.25 var(--sans); color: #111 } .tweet small { display: block; font: 400 15px/1.35 var(--mono); color: #444; margin-top: 10px }
   .bnote { right: 120px; top: 610px; width: 590px; font-size: 26px; line-height: 1.25 }
 
   /* ---------- Share vs token (bottom of slide 7) ---------- */
@@ -410,14 +400,14 @@
       <div class="why rv" style="--d:.7"><img class="eng" src="assets/art/doge.webp" alt=""><h2>A meme</h2><p>A name and a picture. Dogecoin began as a joke in 2013. TRUMP coin launched in 2025.</p>
         <p class="stat">Worth something only while new buyers keep coming.</p></div>
     </div>
-    <p class="ripple rv" style="--d:.9"><b>Ripple:</b> sued by the SEC, a US court ruled its <b>$728M</b> of XRP sales to institutions were securities (2023).<br><b>Telegram:</b> the SEC blocked its <b>$1.7B</b> Gram token sale before launch, and <b>$1.2B</b> went back to investors (2020).<br><b>China:</b> banned ICOs altogether, in September 2017.</p>
+    <p class="ripple rv" style="--d:.9"><b>Telegram:</b> the SEC blocked its <b>$1.7B</b> Gram token sale before launch, and <b>$1.2B</b> went back to investors (2020).<br><b>China:</b> banned ICOs altogether, in September 2017.</p>
     <p class="bridge fr" data-f="1">And G11 Coin? No product, no revenue, no rights. <b class="nk">We are selling you a meme.</b></p>
     <div class="law fr" data-f="2"><div><img class="eng" src="assets/art/certificate.webp" alt=""><span>A share is a <b>legal claim</b> on cash flows.</span></div><div><img class="coin" src="assets/art/coin.webp" alt=""><span>A token is whatever <b class="nk">its issuer decides</b> it is.</span></div></div>
-    <p class="src">Fahlenbrach &amp; Frattaroli (2021). Howell, Niessner &amp; Yermack (2020). SEC v. Ripple Labs (S.D.N.Y., 2023). SEC v. Telegram (S.D.N.Y., 2020).</p>
+    <p class="src">Fahlenbrach &amp; Frattaroli (2021). Howell, Niessner &amp; Yermack (2020). SEC v. Telegram (S.D.N.Y., 2020).</p>
   </section>
 
   <!-- What is being sold -->
-  <section class="slide s5" data-steps="2" data-sec="3 · What is being sold">
+  <section class="slide s5" data-steps="3" data-sec="3 · What is being sold">
     <p class="ptag rv">The question we asked of Anthropic’s prospectus: <b>what is being sold, and by whom?</b></p>
     <div class="eos rv" style="--d:.3"><span class="num">$4.2B</span><span><b>EOS, 2017–18.</b> The largest ICO ever.<br>Sold every day for 342 days.</span></div>
     <div class="q neon fr" data-f="1"><span class="l">“EOS TOKENS HAVE NO RIGHTS, USES OR ATTRIBUTES.”</span><small>EOS Token Purchase Agreement, 2017. Its own heading, in capitals.</small></div>
@@ -428,7 +418,8 @@
       <div><b class="redc">✕ LEGAL CLAIM</b>Nothing stops the issuer keeping the cash.</div>
       <div><b class="ok">✓ LIQUIDITY</b>Tradable within weeks, worldwide.</div>
     </div>
-    <p class="src">Howell, Niessner &amp; Yermack (RFS 2020). Fahlenbrach &amp; Frattaroli (2021). SEC v. Block.one (2019).</p>
+    <p class="bull fr" data-f="3"><b>Where did the $4.2B go?</b> The issuer later put 164,000 bitcoin into its own exchange, Bullish, which went public in 2025 with a real NYSE IPO ($1.1B). For itself, it chose shares.</p>
+    <p class="src">Howell, Niessner &amp; Yermack (RFS 2020). Fahlenbrach &amp; Frattaroli (2021). SEC v. Block.one (2019). Fortune (May 2021). NYSE (Aug 2025).</p>
   </section>
 
   <!-- 6 · What was removed -->
@@ -482,12 +473,12 @@
       <div class="rw fr" data-f="3"><b class="caps">Back rows</b><span>bought at $0.28, “because it is going up”</span><i class="res fr" data-f="4" style="--d:.9">−98%</i></div>
     </div>
     <p class="zero fr" data-f="4" style="--d:1.1">The front row’s profit <b>is</b> the back rows’ loss. The coin itself produced nothing.</p>
-    <div class="real neon fr" data-f="5"><div><small>REAL ICOs</small><b>+179%</b>sale to first trade, in 16 days</div><div><small>REAL ICOs</small><b>49%</b>of buyers sold within 90 days</div><div><small>TRUMP COIN, 2025</small><b>58 wallets</b>made $1.1bn. <b class="r">813,294</b>lost $2bn.</div></div>
-    <p class="src" style="bottom:40px">Benedetti &amp; Kostovetsky (2021). Fahlenbrach &amp; Frattaroli (2021). Chainalysis via The New York Times and CNBC (2025).</p>
+    <div class="real neon fr" data-f="5"><div><small>REAL ICOs</small><b>+179%</b>sale to first trade, in 16 days</div><div><small>REAL ICOs</small><b>49%</b>of buyers sold within 90 days</div><div class="tr"><small>TRUMP COIN, 2025–26</small><b>58 wallets</b>made $1.1bn. <b class="r">~1M</b>lost $3.81bn.<br>The brand licensor (guess who?) got <b class="r">$635M</b>in royalties in 2025.</div></div>
+    <p class="src" style="bottom:40px">Benedetti &amp; Kostovetsky (2021). Fahlenbrach &amp; Frattaroli (2021). Chainalysis via CNBC (May 2025). Nansen via The Block (Jul 2026). 2025 financial disclosure via NBC (Jun 2026).</p>
   </section>
 
   <!-- 8 · How it ended -->
-  <section class="slide s8" data-steps="3" data-sec="3 · How it ended">
+  <section class="slide s8" data-steps="4" data-sec="3 · How it ended">
     <p class="kick rv">Then</p>
     <h1 class="rv" style="--d:.1">The missing columns <em>started to matter</em>.</h1>
     <div class="n1 rv" style="--d:.4"><span class="num redc">78%</span><p>of 2017 ICOs were scams, <b>counted by number</b>.</p></div>
@@ -498,31 +489,11 @@
     <p class="gl caps fr" data-f="3">Our four, and four others: price today vs the ICO price</p>
     <div class="giants fr" data-f="3"><span class="w">ETHEREUM ×4,700</span><span class="w">CHAINLINK ×69</span><span class="w">BRAVE ×1.7</span><span>FILECOIN −83%</span><span>TEZOS −48%</span><span>STATUS −87%</span><span>BANCOR −95%</span><span>EOS −97%</span></div>
     <div class="browser rv" style="--d:.7"><div class="top"><u></u><u></u><u></u><span>savedroid.com · 18 April 2018</span></div><div class="pic"><img src="assets/art/gone.webp" alt="South Park banker, engraved"><p class="cap">AANND IT’S GONE</p></div></div>
+    <div class="tweet fr" data-f="4"><img src="assets/art/savedroid-beach.jpg" alt="The CEO's real photo: a beer on a beach in Egypt"><div><q>Thanks guys! Over and out… #savedroidICO</q><small>The CEO on Twitter, the same day. Next day: “a PR stunt”. Token today: −99%.</small></div></div>
     <p class="bnote rv" style="--d:.9"><b>Savedroid raised about $50M.</b> One morning its website showed only this. The CEO had staged a fake exit, to show how easy a real one would be.</p>
     <p class="src">Satis Group (2018) via CryptoSlate. Lyandres, Palazzo &amp; Rabetti (2022). Prices vs ICO price: CoinGecko, 7 Dec 2026. TechCrunch. PBoC and six regulators, ICO announcement (4 Sep 2017). Market cap: CoinMarketCap.</p>
   </section>
 
-  <!-- Who kept the money -->
-  <section class="slide skeep" data-steps="3" data-sec="3 · Who kept the money">
-    <p class="kick rv">The music stopped for the buyers</p>
-    <h1 class="rv" style="--d:.1">So who <em>kept the money</em>?</h1>
-    <div class="keep">
-      <div class="kp rv" style="--d:.3"><p class="caps">Savedroid · 18 April 2018</p>
-        <div class="tw"><img src="assets/art/savedroid-beach.jpg" alt="The CEO's real photo: a beer on a beach in Egypt"><div><q>Thanks guys! Over and out… #savedroidICO</q><small>The CEO, on Twitter, the day the website went dark</small></div></div>
-        <p>Next day: “only a PR stunt”. Prosecutors in Frankfurt took a look.</p>
-        <p class="out"><b>−99%</b>the token, vs its ICO price</p></div>
-      <div class="kp fr" data-f="1"><p class="caps">EOS → Bullish</p>
-        <div class="flow"><div>$4.2B raised from token buyers</div><i>↓ the same company later puts</i><div>164,000 bitcoin into its own exchange</div><i>↓ which in 2025 lists on the NYSE</i><div>Bullish IPO: $1.1B</div></div>
-        <p>For itself, the issuer chose shares.</p>
-        <p class="out"><b>−97%</b>EOS token buyers</p></div>
-      <div class="kp fr" data-f="2"><p class="caps">$TRUMP · January 2025</p>
-        <div class="tcoin">$TRUMP</div>
-        <p><b>The name on the coin? Guess who.</b> His company booked <b class="redc">$636M</b> in licensing royalties in 2025. The creators also kept <b>80%</b> of the coins.</p>
-        <p class="out"><b>−98%</b>buyers at the top: $74 → $1.68 (2026)</p></div>
-    </div>
-    <p class="bridge fr" data-f="3">When the music stops, <b class="nk">the people who started it still have their chairs.</b></p>
-    <p class="src">Crypto Briefing, WirtschaftsWoche (Apr 2018), CoinMarketCap. Fortune (May 2021), NYSE (Aug 2025). 2025 financial disclosure via Bloomberg, AP, NBC (Jun 2026).</p>
-  </section>
 
   <!-- 10 · Crypto rebuilds the IPO -->
   <section class="slide s10" data-steps="4" data-sec="3 · The rebuild">
@@ -580,7 +551,7 @@
   /* ---------- Price tape: one segment per slide, plus the rug ---------- */
   // Level at the end of each slide, as a multiple of the sale price. Slides 1-9 are the sale (fixed price),
   // slide 10 is the listing (+179%), then the median path down, then the rug.
-  const SALE = 9, LV = [1, 1, 1, 1, 1, 1, 1, 1, 1, 2.79, 1.35, .9, .45, .05], PER = 32, TOP = 3.3;
+  const SALE = 9, LV = [1, 1, 1, 1, 1, 1, 1, 1, 1, 2.79, 1.35, .45, .05], PER = 32, TOP = 3.3;
   let seed = 11; const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
   const PTS = []; let walk = 0;
   LV.forEach((target, i) => { const prev = i ? LV[i - 1] : 1;
@@ -604,12 +575,12 @@
     (function f() { prog += (progTo - prog) * .07; if (Math.abs(progTo - prog) < .004) prog = progTo; drawTape(); if (prog !== progTo) requestAnimationFrame(f); })(); }
 
   /* ---------- Raised counter and the clock ---------- */
-  const RAISED = [0, .9, 2.2, 4.1, 6.5, 9.8, 13.6, 17.9, 22.6, 28.4, 31.5, 33.6, 35];
+  const RAISED = [0, .9, 2.2, 4.1, 6.5, 9.8, 13.6, 17.9, 22.6, 28.4, 31.5, 35];
   let raised = 0, raisedTo = 0, live = false, t0 = null;
   function raiseTo(v) { raisedTo = v; if (isStatic) { raised = v; paintRaised(); return; }
     (function f() { raised += (raisedTo - raised) * .08; if (Math.abs(raisedTo - raised) < .02) raised = raisedTo; paintRaised(); if (raised !== raisedTo) requestAnimationFrame(f); })(); }
   const paintRaised = () => $('#raised').textContent = raised ? '$' + Math.round(raised * 1e6).toLocaleString('en-US') : '$0';
-  const TOTAL = 600, CUM = [20, 70, 110, 155, 200, 250, 300, 340, 395, 450, 495, 540, 600];   // planned clock time at the end of each slide
+  const TOTAL = 600, CUM = [20, 70, 110, 155, 200, 250, 300, 340, 395, 465, 525, 600];   // planned clock time at the end of each slide
   const fmt = s => `${String(Math.floor(Math.abs(s) / 60)).padStart(2, '0')}:${String(Math.floor(Math.abs(s)) % 60).padStart(2, '0')}`;
   function goLive() { if (live) return; live = true; t0 = Date.now(); document.body.classList.add('live'); $('#pilltx').textContent = 'TOKEN SALE LIVE'; }
   setInterval(() => { if (!live || document.body.classList.contains('rug')) return;
